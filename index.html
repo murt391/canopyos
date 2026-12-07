@@ -4,15 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>canopyOS</title>
-    <!-- Import Fira Code from Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --accent: #ffffff;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            font-family: 'Fira Code', monospace;
         }
 
         body, html {
@@ -20,263 +24,1647 @@
             height: 100%;
             overflow: hidden;
             background-color: rgb(25, 25, 25);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-family: 'Fira Code', monospace;
             color: #d4d4d4;
-        }
-
-        /* Canvas for floating dots background */
-        #particle-canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-            pointer-events: none;
-        }
-
-        /* Centered title - Regular font weight, non-bold */
-        h1 {
-            position: relative;
-            z-index: 2;
-            color: #ffffff;
-            font-size: 4rem;
-            font-weight: 400;
-            letter-spacing: -0.02em;
             user-select: none;
-            cursor: default;
         }
 
-        @media (max-width: 640px) {
-            h1 {
-                font-size: 2.5rem;
-            }
+        .hidden {
+            display: none !important;
         }
 
-        /* Minimal Floating Bottom Bar with Controller */
-        .floating-bar {
+        /* Setup Screen */
+        #setup-screen {
             position: fixed;
-            bottom: 28px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 10;
+            inset: 0;
+            z-index: 300;
+            background-color: rgb(25, 25, 25);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 10px 18px;
-            background: rgba(35, 35, 35, 0.75);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            transition: all 0.25 ease;
+            padding: 20px;
+        }
+
+        .setup-card {
+            width: 100%;
+            max-width: 400px;
+            background: rgb(32, 32, 32);
+            border: 1px solid rgb(51, 51, 51);
+            border-radius: 10px;
+            padding: 28px;
+        }
+
+        .setup-card h2 {
+            font-size: 1.35rem;
+            font-weight: 400;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .setup-card p {
+            font-size: 0.78rem;
+            color: #888888;
+            margin-bottom: 22px;
+        }
+
+        .field-group {
+            margin-bottom: 16px;
+        }
+
+        .field-group label {
+            display: block;
+            font-size: 0.75rem;
+            color: #a0a0a0;
+            margin-bottom: 6px;
+        }
+
+        .input-control {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgb(22, 22, 22);
+            border: 1px solid rgb(51, 51, 51);
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .input-control:focus {
+            border-color: var(--accent);
+        }
+
+        .input-control:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 0.75rem;
+            color: #999999;
             cursor: pointer;
         }
 
-        .floating-bar:hover {
-            border-color: rgba(255, 255, 255, 0.2);
-            background: rgba(45, 45, 45, 0.85);
-            transform: translateX(-50%) translateY(-2px);
-            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        .checkbox-row input {
+            accent-color: var(--accent);
+            cursor: pointer;
         }
 
-        /* Controller Vector Icon */
-        .controller-icon {
-            width: 24px;
-            height: 24px;
+        .btn-primary {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 16px;
+            background: var(--accent);
+            color: rgb(20, 20, 20);
+            border: none;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        /* Lock Screen */
+        #lock-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background-color: rgb(25, 25, 25);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 64px 20px 36px;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+        }
+
+        #lock-screen.unlocked-anim {
+            transform: translateY(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .lock-clock-wrap {
+            text-align: center;
+        }
+
+        #lock-time {
+            font-size: 4.2rem;
+            font-weight: 400;
+            color: #ffffff;
+            letter-spacing: -0.03em;
+            line-height: 1.05;
+        }
+
+        #lock-date {
+            font-size: 0.9rem;
+            color: #888888;
+            margin-top: 8px;
+        }
+
+        .lock-auth-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 280px;
+            gap: 12px;
+        }
+
+        .avatar-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgb(36, 36, 36);
+            border: 1px solid rgb(51, 51, 51);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: var(--accent);
+        }
+
+        #lock-username {
+            font-size: 1.1rem;
+            color: #ffffff;
+            font-weight: 400;
+        }
+
+        #lock-pw-form {
+            width: 100%;
+            display: flex;
+            gap: 6px;
+        }
+
+        #lock-pw-input {
+            flex: 1;
+            padding: 9px 12px;
+            background: rgb(32, 32, 32);
+            border: 1px solid rgb(51, 51, 51);
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 0.85rem;
+            outline: none;
+            text-align: center;
+        }
+
+        #lock-pw-input:focus {
+            border-color: var(--accent);
+        }
+
+        #lock-pw-submit {
+            padding: 0 14px;
+            background: rgb(42, 42, 42);
+            border: 1px solid rgb(51, 51, 51);
+            border-radius: 6px;
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        #lock-pw-submit:hover {
+            background: rgb(55, 55, 55);
+        }
+
+        #lock-error {
+            font-size: 0.75rem;
+            color: #e06c75;
+            min-height: 16px;
+        }
+
+        #swipe-zone {
+            width: 100%;
+            max-width: 300px;
+            padding: 14px 18px;
+            border: 1px dashed rgb(65, 65, 65);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #aaaaaa;
+            cursor: grab;
+            touch-action: none;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        #swipe-zone:active {
+            cursor: grabbing;
+            background: rgb(34, 34, 34);
+            border-color: var(--accent);
+        }
+
+        #change-info-btn {
+            background: transparent;
+            border: 1px solid rgb(51, 51, 51);
+            color: #888888;
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: color 0.15s, border-color 0.15s;
+        }
+
+        #change-info-btn:hover {
+            color: #ffffff;
+            border-color: rgb(85, 85, 85);
+        }
+
+        /* Desktop Environment */
+        #desktop {
+            position: relative;
+            width: 100%;
+            height: calc(100% - 44px);
+            background-color: rgb(25, 25, 25);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            overflow: hidden;
+        }
+
+        #desktop-dimmer {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 15, 15, 0);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #desktop-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            font-weight: 400;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+            pointer-events: none;
+            z-index: 1;
+            text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+        }
+
+        @media (max-width: 640px) {
+            #desktop-watermark {
+                font-size: 2.5rem;
+            }
+            #lock-time {
+                font-size: 3rem;
+            }
+        }
+
+        /* Desktop Icons Grid */
+        .desktop-icons {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: max-content;
+        }
+
+        .desktop-icon {
+            width: 82px;
+            padding: 10px 6px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background 0.12s, border-color 0.12s;
+        }
+
+        .desktop-icon:hover {
+            background: rgba(51, 51, 51, 0.5);
+            border-color: rgba(85, 85, 85, 0.55);
+        }
+
+        .desktop-icon.selected {
+            background: rgba(51, 51, 51, 0.8);
+            border-color: var(--accent);
+        }
+
+        .desktop-icon svg {
+            width: 30px;
+            height: 30px;
+            stroke: #e4e4e4;
             fill: none;
-            stroke: #a0a0a0;
-            stroke-width: 1.8;
+            stroke-width: 1.6;
             stroke-linecap: round;
             stroke-linejoin: round;
-            transition: stroke 0.2s ease;
+            filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.5));
         }
 
-        .floating-bar:hover .controller-icon {
-            stroke: #ffffff;
+        .desktop-icon span {
+            font-size: 0.75rem;
+            color: #f0f0f0;
+            text-align: center;
+            word-break: break-word;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+        }
+
+        /* Windows-style Marquee Selection Box */
+        #selection-box {
+            position: fixed;
+            background-color: rgba(51, 51, 51, 0.42);
+            border: 1px solid rgb(51, 51, 51);
+            pointer-events: none;
+            z-index: 5;
+            display: none;
+        }
+
+        /* OS Windows */
+        .os-window {
+            position: absolute;
+            background: rgb(30, 30, 30);
+            border: 1px solid rgb(51, 51, 51);
+            border-radius: 8px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 20;
+            min-width: 340px;
+            min-height: 260px;
+        }
+
+        .os-window.maximized {
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            border-radius: 0;
+            border-left: none;
+            border-right: none;
+            border-top: none;
+        }
+
+        .window-titlebar {
+            height: 36px;
+            background: rgb(36, 36, 36);
+            border-bottom: 1px solid rgb(51, 51, 51);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 10px 0 14px;
+            cursor: grab;
+            flex-shrink: 0;
+        }
+
+        .window-titlebar:active {
+            cursor: grabbing;
+        }
+
+        .window-title {
+            font-size: 0.8rem;
+            color: #d4d4d4;
+            pointer-events: none;
+        }
+
+        .window-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .win-btn {
+            width: 28px;
+            height: 24px;
+            border: none;
+            background: transparent;
+            color: #a0a0a0;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.12s, color 0.12s;
+        }
+
+        .win-btn:hover {
+            background: rgb(51, 51, 51);
+            color: #ffffff;
+        }
+
+        .win-btn.close:hover {
+            background: #b83b3b;
+            color: #ffffff;
+        }
+
+        .window-body {
+            flex: 1;
+            position: relative;
+            background: rgb(25, 25, 25);
+            overflow: hidden;
+            display: flex;
+        }
+
+        .window-body iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            background: #191919;
+        }
+
+        .iframe-drag-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: none;
+        }
+
+        /* Settings Layout with Sidebar */
+        .settings-shell {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        .settings-sidebar {
+            width: 175px;
+            background: rgb(28, 28, 28);
+            border-right: 1px solid rgb(51, 51, 51);
+            padding: 12px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .settings-nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 9px 10px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            color: #9e9e9e;
+            font-size: 0.78rem;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.12s, color 0.12s, border-color 0.12s;
+        }
+
+        .settings-nav-btn svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        .settings-nav-btn:hover {
+            background: rgb(38, 38, 38);
+            color: #e4e4e4;
+        }
+
+        .settings-nav-btn.active {
+            background: rgb(42, 42, 42);
+            border-color: rgb(58, 58, 58);
+            color: var(--accent);
+        }
+
+        .settings-main {
+            flex: 1;
+            padding: 22px 24px;
+            overflow-y: auto;
+        }
+
+        .settings-pane h3 {
+            font-size: 0.98rem;
+            font-weight: 400;
+            color: #ffffff;
+            margin-bottom: 16px;
+        }
+
+        .settings-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn-secondary {
+            padding: 9px 14px;
+            background: rgb(38, 38, 38);
+            border: 1px solid rgb(51, 51, 51);
+            border-radius: 6px;
+            color: #d4d4d4;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: background 0.12s, color 0.12s;
+        }
+
+        .btn-secondary:hover {
+            background: rgb(51, 51, 51);
+            color: #ffffff;
+        }
+
+        .status-msg {
+            margin-top: 10px;
+            font-size: 0.75rem;
+            color: var(--accent);
+            min-height: 16px;
+        }
+
+        /* Drag & Drop Wallpaper Box */
+        .drop-zone {
+            border: 1.5px dashed rgb(68, 68, 68);
+            border-radius: 8px;
+            background: rgb(22, 22, 22);
+            padding: 20px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--accent);
+            background: rgb(32, 32, 32);
+        }
+
+        .drop-zone-title {
+            font-size: 0.8rem;
+            color: #e0e0e0;
+            margin-bottom: 4px;
+        }
+
+        .drop-zone-sub {
+            font-size: 0.7rem;
+            color: #777777;
+        }
+
+        .wallpaper-preview-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+            gap: 10px;
+        }
+
+        .wallpaper-thumb {
+            width: 64px;
+            height: 38px;
+            border-radius: 4px;
+            border: 1px solid rgb(51, 51, 51);
+            background-color: rgb(25, 25, 25);
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+        }
+
+        /* Accent Color Swatches & Range Slider */
+        .swatch-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .accent-swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.12s, border-color 0.12s;
+        }
+
+        .accent-swatch:hover {
+            transform: scale(1.1);
+        }
+
+        .accent-swatch.active {
+            border-color: #ffffff;
+            box-shadow: 0 0 0 2px rgb(25, 25, 25);
+        }
+
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .range-row input[type="range"] {
+            flex: 1;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .range-val {
+            font-size: 0.75rem;
+            color: #a0a0a0;
+            width: 38px;
+            text-align: right;
+        }
+
+        /* About Pane */
+        .about-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            height: 100%;
+            padding: 12px 4px;
+        }
+
+        .about-title {
+            font-size: 1.75rem;
+            font-weight: 400;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+        }
+
+        .about-build {
+            font-size: 0.85rem;
+            color: #888888;
+            margin-top: 6px;
+        }
+
+        /* Full-Width Bottom Taskbar */
+        #taskbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 44px;
+            background: rgb(30, 30, 30);
+            border-top: 1px solid rgb(51, 51, 51);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            z-index: 100;
+        }
+
+        .taskbar-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .taskbar-app-tab {
+            padding: 5px 12px;
+            background: rgb(38, 38, 38);
+            border: 1px solid rgb(51, 51, 51);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: #d4d4d4;
+            cursor: pointer;
+        }
+
+        .taskbar-app-tab:hover {
+            background: rgb(48, 48, 48);
+            color: #ffffff;
+        }
+
+        .taskbar-app-tab.active {
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .taskbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 0.8rem;
+            color: #d4d4d4;
+        }
+
+        .taskbar-divider {
+            width: 1px;
+            height: 16px;
+            background: rgb(51, 51, 51);
+        }
+
+        #taskbar-time-wrap {
+            text-align: right;
+            line-height: 1.2;
+        }
+
+        #taskbar-time {
+            color: #ffffff;
+            font-size: 0.8rem;
+        }
+
+        #taskbar-date {
+            color: #888888;
+            font-size: 0.68rem;
         }
     </style>
 </head>
 <body>
 
-    <!-- Particle canvas overlay -->
-    <canvas id="particle-canvas"></canvas>
+    <!-- First-Time Setup Screen -->
+    <div id="setup-screen" class="hidden">
+        <div class="setup-card">
+            <h2>canopyOS</h2>
+            <p>Set up your local profile to continue.</p>
 
-    <!-- Centered text -->
-    <h1>canopyOS</h1>
+            <form id="setup-form">
+                <div class="field-group">
+                    <label for="setup-username">Username</label>
+                    <input type="text" id="setup-username" class="input-control" placeholder="Enter username" required autocomplete="off">
+                </div>
 
-    <!-- Minimal Floating Bottom Bar with Controller -->
-    <div class="floating-bar" id="game-controller-btn" role="button" aria-label="Go to Games">
-        <svg class="controller-icon" viewBox="0 0 24 24">
-            <!-- Gamepad / Controller Silhouette & Details -->
-            <path d="M6 11h4M8 9v4M15 10.5h.01M17 12.5h.01" />
-            <path d="M17.25 18a2.25 2.25 0 0 1-2.086-1.402l-.6-1.4a1 1 0 0 0-.922-.602h-3.284a1 1 0 0 0-.922.602l-.6 1.4A2.25 2.25 0 0 1 6.75 18 3.75 3.75 0 0 1 3 14.25V11a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v3.25A3.75 3.75 0 0 1 17.25 18z" />
-        </svg>
+                <div class="field-group">
+                    <label for="setup-password">Password</label>
+                    <input type="password" id="setup-password" class="input-control" placeholder="Enter password">
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="setup-no-password">
+                        <span>No password</span>
+                    </label>
+                </div>
+
+                <div class="field-group">
+                    <label for="setup-timezone">Time Zone</label>
+                    <select id="setup-timezone" class="input-control"></select>
+                </div>
+
+                <button type="submit" class="btn-primary">Continue</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lock Screen -->
+    <div id="lock-screen" class="hidden">
+        <div class="lock-clock-wrap">
+            <div id="lock-time">00:00</div>
+            <div id="lock-date">Monday, January 1</div>
+        </div>
+
+        <div class="lock-auth-box">
+            <div class="avatar-circle" id="lock-avatar">U</div>
+            <div id="lock-username">User</div>
+
+            <form id="lock-pw-form">
+                <input type="password" id="lock-pw-input" placeholder="Password" autocomplete="off">
+                <button type="submit" id="lock-pw-submit">&rarr;</button>
+            </form>
+
+            <div id="lock-error"></div>
+
+            <div id="swipe-zone" class="hidden">
+                Swipe up to unlock
+            </div>
+        </div>
+
+        <button type="button" id="change-info-btn">Change Info</button>
+    </div>
+
+    <!-- Desktop Homescreen -->
+    <div id="desktop">
+        <div id="desktop-dimmer"></div>
+        <div id="desktop-watermark">canopyOS</div>
+
+        <!-- Desktop App Icons -->
+        <div class="desktop-icons" id="desktop-icons">
+            <div class="desktop-icon" data-app="games" tabindex="0">
+                <svg viewBox="0 0 24 24">
+                    <path d="M6 11h4M8 9v4M15 10.5h.01M17 12.5h.01" />
+                    <path d="M17.25 18a2.25 2.25 0 0 1-2.086-1.402l-.6-1.4a1 1 0 0 0-.922-.602h-3.284a1 1 0 0 0-.922.602l-.6 1.4A2.25 2.25 0 0 1 6.75 18 3.75 3.75 0 0 1 3 14.25V11a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v3.25A3.75 3.75 0 0 1 17.25 18z" />
+                </svg>
+                <span>Games</span>
+            </div>
+
+            <div class="desktop-icon" data-app="settings" tabindex="0">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
+                <span>Settings</span>
+            </div>
+        </div>
+
+        <!-- Games Window -->
+        <div class="os-window hidden" id="win-games" style="top: 60px; left: 140px; width: 760px; height: 500px;">
+            <div class="window-titlebar" data-window="win-games">
+                <span class="window-title">Games</span>
+                <div class="window-controls">
+                    <button type="button" class="win-btn minimize" data-target="win-games" title="Minimize">&minus;</button>
+                    <button type="button" class="win-btn maximize" data-target="win-games" title="Maximize">&#9744;</button>
+                    <button type="button" class="win-btn close" data-target="win-games" title="Close">&times;</button>
+                </div>
+            </div>
+            <div class="window-body">
+                <div class="iframe-drag-shield"></div>
+                <iframe id="games-iframe" src="" title="Games"></iframe>
+            </div>
+        </div>
+
+        <!-- Settings Window -->
+        <div class="os-window hidden" id="win-settings" style="top: 85px; left: 190px; width: 620px; height: 460px;">
+            <div class="window-titlebar" data-window="win-settings">
+                <span class="window-title">Settings</span>
+                <div class="window-controls">
+                    <button type="button" class="win-btn minimize" data-target="win-settings" title="Minimize">&minus;</button>
+                    <button type="button" class="win-btn maximize" data-target="win-settings" title="Maximize">&#9744;</button>
+                    <button type="button" class="win-btn close" data-target="win-settings" title="Close">&times;</button>
+                </div>
+            </div>
+            <div class="window-body">
+                <div class="settings-shell">
+                    <!-- Sidebar -->
+                    <div class="settings-sidebar">
+                        <button type="button" class="settings-nav-btn active" data-tab="info">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                            <span>Info</span>
+                        </button>
+
+                        <button type="button" class="settings-nav-btn" data-tab="personalization">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                <circle cx="8.5" cy="8.5" r="1.5" />
+                                <polyline points="21 15 16 10 5 21" />
+                            </svg>
+                            <span>Personalization</span>
+                        </button>
+
+                        <button type="button" class="settings-nav-btn" data-tab="about">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10" />
+                                <line x1="12" y1="16" x2="12" y2="12" />
+                                <line x1="12" y1="8" x2="12.01" y2="8" />
+                            </svg>
+                            <span>About</span>
+                        </button>
+                    </div>
+
+                    <!-- Main Panes -->
+                    <div class="settings-main">
+                        <!-- Info Pane -->
+                        <div class="settings-pane" id="pane-info">
+                            <h3>Info</h3>
+                            <form id="settings-form">
+                                <div class="field-group">
+                                    <label for="settings-username">Username</label>
+                                    <input type="text" id="settings-username" class="input-control" required autocomplete="off">
+                                </div>
+
+                                <div class="field-group">
+                                    <label for="settings-password">Password</label>
+                                    <input type="password" id="settings-password" class="input-control" placeholder="Enter new password">
+                                    <label class="checkbox-row">
+                                        <input type="checkbox" id="settings-no-password">
+                                        <span>No password</span>
+                                    </label>
+                                </div>
+
+                                <div class="field-group">
+                                    <label for="settings-timezone">Time Zone</label>
+                                    <select id="settings-timezone" class="input-control"></select>
+                                </div>
+
+                                <div class="settings-actions">
+                                    <button type="submit" class="btn-primary" style="margin-top:0; width:auto;">Save Changes</button>
+                                    <button type="button" class="btn-secondary" id="settings-lock-btn">Lock Screen</button>
+                                </div>
+                                <div class="status-msg" id="settings-status"></div>
+                            </form>
+                        </div>
+
+                        <!-- Personalization Pane -->
+                        <div class="settings-pane hidden" id="pane-personalization">
+                            <h3>Personalization</h3>
+
+                            <div class="field-group">
+                                <label>Desktop Wallpaper (Image or GIF)</label>
+                                <div class="drop-zone" id="wallpaper-drop-zone">
+                                    <div class="drop-zone-title">Drag &amp; drop an image or GIF here</div>
+                                    <div class="drop-zone-sub">or click to browse files</div>
+                                    <input type="file" id="wallpaper-file-input" accept="image/*,.gif" class="hidden">
+                                </div>
+
+                                <div class="wallpaper-preview-row">
+                                    <div class="wallpaper-thumb" id="wallpaper-thumb"></div>
+                                    <button type="button" class="btn-secondary" id="reset-wallpaper-btn">Reset Wallpaper</button>
+                                </div>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Accent Color</label>
+                                <div class="swatch-row" id="accent-swatches">
+                                    <button type="button" class="accent-swatch active" data-color="#ffffff" style="background:#ffffff;" title="Monochrome"></button>
+                                    <button type="button" class="accent-swatch" data-color="#61afef" style="background:#61afef;" title="Blue"></button>
+                                    <button type="button" class="accent-swatch" data-color="#98c379" style="background:#98c379;" title="Sage"></button>
+                                    <button type="button" class="accent-swatch" data-color="#e5c07b" style="background:#e5c07b;" title="Amber"></button>
+                                    <button type="button" class="accent-swatch" data-color="#c678dd" style="background:#c678dd;" title="Violet"></button>
+                                    <button type="button" class="accent-swatch" data-color="#e06c75" style="background:#e06c75;" title="Coral"></button>
+                                </div>
+                            </div>
+
+                            <div class="field-group">
+                                <label for="dimmer-slider">Wallpaper Dimmer</label>
+                                <div class="range-row">
+                                    <input type="range" id="dimmer-slider" min="0" max="80" value="0">
+                                    <span class="range-val" id="dimmer-val">0%</span>
+                                </div>
+                            </div>
+
+                            <div class="field-group" style="margin-bottom:0;">
+                                <label class="checkbox-row" style="margin-top:0;">
+                                    <input type="checkbox" id="toggle-watermark" checked>
+                                    <span>Show desktop canopyOS title</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- About Pane -->
+                        <div class="settings-pane hidden" id="pane-about">
+                            <div class="about-wrap">
+                                <div class="about-title">canopyOS</div>
+                                <div class="about-build">Build 1.0.0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Windows-style Selection Box -->
+    <div id="selection-box"></div>
+
+    <!-- Full-Width Bottom Bar -->
+    <div id="taskbar">
+        <div class="taskbar-left" id="taskbar-windows"></div>
+        <div class="taskbar-right">
+            <span id="taskbar-username">User</span>
+            <div class="taskbar-divider"></div>
+            <div id="taskbar-time-wrap">
+                <div id="taskbar-time">00:00</div>
+                <div id="taskbar-date">1/1/2026</div>
+            </div>
+        </div>
     </div>
 
     <script>
-        // Redirect to games.html on controller button click
-        document.getElementById('game-controller-btn').addEventListener('click', () => {
-            window.location.href = 'games.html';
+        const COOKIE_NAME = 'canopy_user_profile';
+        const PREFS_STORAGE_KEY = 'canopy_personalization';
+        let userData = null;
+        let topZIndex = 30;
+
+        let personalization = {
+            wallpaper: '',
+            accent: '#ffffff',
+            dimmer: 0,
+            showWatermark: true
+        };
+
+        const TIMEZONES = [
+            'UTC',
+            'America/New_York',
+            'America/Chicago',
+            'America/Denver',
+            'America/Los_Angeles',
+            'America/Anchorage',
+            'Pacific/Honolulu',
+            'America/Toronto',
+            'America/Vancouver',
+            'America/Sao_Paulo',
+            'Europe/London',
+            'Europe/Paris',
+            'Europe/Berlin',
+            'Europe/Madrid',
+            'Europe/Rome',
+            'Europe/Moscow',
+            'Asia/Dubai',
+            'Asia/Kolkata',
+            'Asia/Singapore',
+            'Asia/Shanghai',
+            'Asia/Tokyo',
+            'Asia/Seoul',
+            'Australia/Sydney',
+            'Pacific/Auckland'
+        ];
+
+        // Cookie Helpers
+        function setCookie(name, value, days = 3650) {
+            const expires = new Date(Date.now() + days * 864e5).toUTCString();
+            document.cookie = `${name}=${encodeURIComponent(JSON.stringify(value))}; expires=${expires}; path=/; SameSite=Lax`;
+        }
+
+        function getCookie(name) {
+            const match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1') + '=([^;]*)'));
+            if (!match) return null;
+            try {
+                return JSON.parse(decodeURIComponent(match[1]));
+            } catch {
+                return null;
+            }
+        }
+
+        // Personalization Persistence & Application
+        function loadPersonalization() {
+            try {
+                const saved = localStorage.getItem(PREFS_STORAGE_KEY);
+                if (saved) {
+                    personalization = { ...personalization, ...JSON.parse(saved) };
+                }
+            } catch {}
+            applyPersonalization();
+        }
+
+        function savePersonalization() {
+            try {
+                localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(personalization));
+            } catch {}
+            applyPersonalization();
+        }
+
+        function applyPersonalization() {
+            const desktop = document.getElementById('desktop');
+            const thumb = document.getElementById('wallpaper-thumb');
+            const dimmer = document.getElementById('desktop-dimmer');
+            const watermark = document.getElementById('desktop-watermark');
+
+            if (personalization.wallpaper) {
+                desktop.style.backgroundImage = `url("${personalization.wallpaper}")`;
+                thumb.style.backgroundImage = `url("${personalization.wallpaper}")`;
+            } else {
+                desktop.style.backgroundImage = 'none';
+                thumb.style.backgroundImage = 'none';
+            }
+
+            document.documentElement.style.setProperty('--accent', personalization.accent || '#ffffff');
+            document.querySelectorAll('.accent-swatch').forEach(sw => {
+                sw.classList.toggle('active', sw.dataset.color === personalization.accent);
+            });
+
+            const dimVal = Number(personalization.dimmer) || 0;
+            dimmer.style.background = `rgba(15, 15, 15, ${dimVal / 100})`;
+            document.getElementById('dimmer-slider').value = dimVal;
+            document.getElementById('dimmer-val').textContent = `${dimVal}%`;
+
+            const showWm = personalization.showWatermark !== false;
+            watermark.classList.toggle('hidden', !showWm);
+            document.getElementById('toggle-watermark').checked = showWm;
+        }
+
+        // Populate Timezone Dropdowns
+        function populateTimezoneSelect(selectEl, selectedTz) {
+            const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            const list = [...TIMEZONES];
+            if (localTz && !list.includes(localTz)) {
+                list.unshift(localTz);
+            }
+            if (selectedTz && !list.includes(selectedTz)) {
+                list.unshift(selectedTz);
+            }
+
+            selectEl.innerHTML = '';
+            list.forEach(tz => {
+                const opt = document.createElement('option');
+                opt.value = tz;
+                opt.textContent = tz.replace(/_/g, ' ');
+                if (tz === (selectedTz || localTz || 'UTC')) {
+                    opt.selected = true;
+                }
+                selectEl.appendChild(opt);
+            });
+        }
+
+        // Live Clock Updates using User Timezone
+        function updateClocks() {
+            const tz = (userData && userData.timezone) || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+            const now = new Date();
+
+            try {
+                const timeStr = new Intl.DateTimeFormat('en-US', {
+                    timeZone: tz,
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    hour12: true
+                }).format(now);
+
+                const lockDateStr = new Intl.DateTimeFormat('en-US', {
+                    timeZone: tz,
+                    weekday: 'long',
+                    month: 'long',
+                    day: 'numeric'
+                }).format(now);
+
+                const shortDateStr = new Intl.DateTimeFormat('en-US', {
+                    timeZone: tz,
+                    month: 'numeric',
+                    day: 'numeric',
+                    year: 'numeric'
+                }).format(now);
+
+                document.getElementById('lock-time').textContent = timeStr;
+                document.getElementById('lock-date').textContent = lockDateStr;
+                document.getElementById('taskbar-time').textContent = timeStr;
+                document.getElementById('taskbar-date').textContent = shortDateStr;
+            } catch {
+                document.getElementById('lock-time').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                document.getElementById('taskbar-time').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+        }
+
+        // UI Elements
+        const setupScreen = document.getElementById('setup-screen');
+        const setupForm = document.getElementById('setup-form');
+        const setupUsername = document.getElementById('setup-username');
+        const setupPassword = document.getElementById('setup-password');
+        const setupNoPassword = document.getElementById('setup-no-password');
+        const setupTimezone = document.getElementById('setup-timezone');
+
+        const lockScreen = document.getElementById('lock-screen');
+        const lockAvatar = document.getElementById('lock-avatar');
+        const lockUsername = document.getElementById('lock-username');
+        const lockPwForm = document.getElementById('lock-pw-form');
+        const lockPwInput = document.getElementById('lock-pw-input');
+        const lockError = document.getElementById('lock-error');
+        const swipeZone = document.getElementById('swipe-zone');
+        const changeInfoBtn = document.getElementById('change-info-btn');
+
+        // Setup Screen Handlers
+        setupNoPassword.addEventListener('change', () => {
+            setupPassword.disabled = setupNoPassword.checked;
+            if (setupNoPassword.checked) setupPassword.value = '';
         });
 
-        const canvas = document.getElementById('particle-canvas');
-        const ctx = canvas.getContext('2d');
+        function openSetupScreen(prefill = false) {
+            populateTimezoneSelect(setupTimezone, prefill && userData ? userData.timezone : null);
+            if (prefill && userData) {
+                setupUsername.value = userData.username || '';
+                setupNoPassword.checked = !!userData.noPassword;
+                setupPassword.disabled = !!userData.noPassword;
+                setupPassword.value = userData.noPassword ? '' : (userData.password || '');
+            } else {
+                setupUsername.value = '';
+                setupNoPassword.checked = false;
+                setupPassword.disabled = false;
+                setupPassword.value = '';
+            }
+            lockScreen.classList.add('hidden');
+            setupScreen.classList.remove('hidden');
+            setupUsername.focus();
+        }
 
-        let width = 0;
-        let height = 0;
-        let particles = [];
+        setupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = setupUsername.value.trim();
+            if (!username) return;
 
-        // Constants
-        const PARTICLE_COUNT = 60;
-        const PARTICLE_COLOR = 'rgb(51, 51, 51)';
-        const LINE_COLOR_BASE = '51, 51, 51';
-        const SPEED_MULTIPLIER = 0.1;
-        const MOUSE_RADIUS = 150;
+            const noPassword = setupNoPassword.checked || setupPassword.value === '';
+            const password = noPassword ? '' : setupPassword.value;
+            const timezone = setupTimezone.value;
 
-        // Mouse tracking
-        const mouse = {
-            x: null,
-            y: null
-        };
+            userData = { username, password, noPassword, timezone };
+            setCookie(COOKIE_NAME, userData);
+
+            setupScreen.classList.add('hidden');
+            applyUserDataToOS();
+            showLockScreen();
+        });
+
+        function applyUserDataToOS() {
+            if (!userData) return;
+            document.getElementById('taskbar-username').textContent = userData.username;
+            lockUsername.textContent = userData.username;
+            lockAvatar.textContent = userData.username.charAt(0).toUpperCase();
+            updateClocks();
+        }
+
+        // Lock Screen & Swipe-Up Mechanics
+        let passwordVerified = false;
+
+        function showLockScreen() {
+            lockScreen.classList.remove('hidden', 'unlocked-anim');
+            lockScreen.style.transform = '';
+            lockError.textContent = '';
+            lockPwInput.value = '';
+
+            if (userData.noPassword) {
+                passwordVerified = true;
+                lockPwForm.classList.add('hidden');
+                swipeZone.classList.remove('hidden');
+            } else {
+                passwordVerified = false;
+                lockPwForm.classList.remove('hidden');
+                swipeZone.classList.add('hidden');
+                setTimeout(() => lockPwInput.focus(), 50);
+            }
+        }
+
+        lockPwForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (lockPwInput.value === userData.password) {
+                passwordVerified = true;
+                lockError.textContent = '';
+                lockPwForm.classList.add('hidden');
+                swipeZone.classList.remove('hidden');
+            } else {
+                lockError.textContent = 'Incorrect password';
+                lockPwInput.value = '';
+                lockPwInput.focus();
+            }
+        });
+
+        changeInfoBtn.addEventListener('click', () => {
+            openSetupScreen(true);
+        });
+
+        // Swipe Up Gesture on Lock Screen
+        let swipeStartY = null;
+        let currentSwipeDelta = 0;
+
+        function handleSwipeStart(clientY) {
+            if (!passwordVerified) return;
+            swipeStartY = clientY;
+            lockScreen.style.transition = 'none';
+        }
+
+        function handleSwipeMove(clientY) {
+            if (swipeStartY === null || !passwordVerified) return;
+            currentSwipeDelta = clientY - swipeStartY;
+            if (currentSwipeDelta < 0) {
+                lockScreen.style.transform = `translateY(${currentSwipeDelta}px)`;
+            }
+        }
+
+        function handleSwipeEnd() {
+            if (swipeStartY === null || !passwordVerified) return;
+            lockScreen.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease';
+            if (currentSwipeDelta < -70) {
+                unlockDesktop();
+            } else {
+                lockScreen.style.transform = 'translateY(0)';
+            }
+            swipeStartY = null;
+            currentSwipeDelta = 0;
+        }
+
+        swipeZone.addEventListener('mousedown', (e) => handleSwipeStart(e.clientY));
+        window.addEventListener('mousemove', (e) => handleSwipeMove(e.clientY));
+        window.addEventListener('mouseup', handleSwipeEnd);
+
+        swipeZone.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) handleSwipeStart(e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) handleSwipeMove(e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchend', handleSwipeEnd);
+
+        function unlockDesktop() {
+            lockScreen.classList.add('unlocked-anim');
+            setTimeout(() => {
+                lockScreen.classList.add('hidden');
+            }, 350);
+        }
+
+        // Window Management
+        const taskbarWindows = document.getElementById('taskbar-windows');
+
+        function focusWindow(winEl) {
+            topZIndex++;
+            winEl.style.zIndex = topZIndex;
+            updateTaskbarTabs();
+        }
+
+        function updateTaskbarTabs() {
+            taskbarWindows.innerHTML = '';
+            document.querySelectorAll('.os-window').forEach(win => {
+                if (win.dataset.open === 'true') {
+                    const title = win.querySelector('.window-title').textContent;
+                    const tab = document.createElement('button');
+                    tab.type = 'button';
+                    tab.className = 'taskbar-app-tab' + (!win.classList.contains('hidden') ? ' active' : '');
+                    tab.textContent = title;
+                    tab.addEventListener('click', () => {
+                        if (win.classList.contains('hidden')) {
+                            win.classList.remove('hidden');
+                            focusWindow(win);
+                        } else if (parseInt(win.style.zIndex || 0, 10) === topZIndex) {
+                            win.classList.add('hidden');
+                            updateTaskbarTabs();
+                        } else {
+                            focusWindow(win);
+                        }
+                    });
+                    taskbarWindows.appendChild(tab);
+                }
+            });
+        }
+
+        function openAppWindow(appName) {
+            const win = document.getElementById(`win-${appName}`);
+            if (!win) return;
+
+            if (appName === 'games') {
+                const iframe = document.getElementById('games-iframe');
+                if (!iframe.getAttribute('src')) {
+                    iframe.setAttribute('src', 'games.html');
+                }
+            } else if (appName === 'settings') {
+                populateSettingsForm();
+            }
+
+            win.dataset.open = 'true';
+            win.classList.remove('hidden');
+            focusWindow(win);
+        }
+
+        document.querySelectorAll('.os-window').forEach(win => {
+            win.addEventListener('mousedown', () => focusWindow(win));
+        });
+
+        document.querySelectorAll('.win-btn.minimize').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const win = document.getElementById(btn.dataset.target);
+                win.classList.add('hidden');
+                updateTaskbarTabs();
+            });
+        });
+
+        document.querySelectorAll('.win-btn.maximize').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const win = document.getElementById(btn.dataset.target);
+                win.classList.toggle('maximized');
+                focusWindow(win);
+            });
+        });
+
+        document.querySelectorAll('.win-btn.close').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const win = document.getElementById(btn.dataset.target);
+                win.classList.add('hidden');
+                win.classList.remove('maximized');
+                win.dataset.open = 'false';
+                if (btn.dataset.target === 'win-games') {
+                    document.getElementById('games-iframe').setAttribute('src', '');
+                }
+                updateTaskbarTabs();
+            });
+        });
+
+        // Draggable Windows
+        let draggingWin = null;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+
+        document.querySelectorAll('.window-titlebar').forEach(bar => {
+            bar.addEventListener('mousedown', (e) => {
+                if (e.target.closest('.win-btn')) return;
+                const win = document.getElementById(bar.dataset.window);
+                if (win.classList.contains('maximized')) return;
+
+                draggingWin = win;
+                focusWindow(win);
+                const rect = win.getBoundingClientRect();
+                dragOffsetX = e.clientX - rect.left;
+                dragOffsetY = e.clientY - rect.top;
+
+                document.querySelectorAll('.iframe-drag-shield').forEach(s => s.style.display = 'block');
+            });
+        });
 
         window.addEventListener('mousemove', (e) => {
-            mouse.x = e.clientX;
-            mouse.y = e.clientY;
+            if (!draggingWin) return;
+            const desktop = document.getElementById('desktop');
+            const maxX = desktop.clientWidth - 80;
+            const maxY = desktop.clientHeight - 36;
+            const nextX = Math.max(-draggingWin.offsetWidth + 80, Math.min(maxX, e.clientX - dragOffsetX));
+            const nextY = Math.max(0, Math.min(maxY, e.clientY - dragOffsetY));
+            draggingWin.style.left = `${nextX}px`;
+            draggingWin.style.top = `${nextY}px`;
         });
 
-        window.addEventListener('mouseleave', () => {
-            mouse.x = null;
-            mouse.y = null;
+        window.addEventListener('mouseup', () => {
+            if (draggingWin) {
+                draggingWin = null;
+                document.querySelectorAll('.iframe-drag-shield').forEach(s => s.style.display = 'none');
+            }
         });
 
-        window.addEventListener('touchmove', (e) => {
-            if (e.touches.length > 0) {
-                mouse.x = e.touches[0].clientX;
-                mouse.y = e.touches[0].clientY;
-            }
-        }, { passive: true });
+        // Desktop Icon Clicks & Marquee Selection
+        const desktopIcons = document.querySelectorAll('.desktop-icon');
 
-        window.addEventListener('touchend', () => {
-            mouse.x = null;
-            mouse.y = null;
+        desktopIcons.forEach(icon => {
+            icon.addEventListener('click', (e) => {
+                e.stopPropagation();
+                desktopIcons.forEach(i => i.classList.remove('selected'));
+                icon.classList.add('selected');
+                openAppWindow(icon.dataset.app);
+            });
         });
 
-        function resize() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-            initParticles();
+        const desktopEl = document.getElementById('desktop');
+        const selectionBox = document.getElementById('selection-box');
+        let isSelecting = false;
+        let selStartX = 0;
+        let selStartY = 0;
+
+        desktopEl.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            if (e.target.closest('.os-window') || e.target.closest('.desktop-icon')) return;
+
+            desktopIcons.forEach(i => i.classList.remove('selected'));
+            isSelecting = true;
+            selStartX = e.clientX;
+            selStartY = e.clientY;
+
+            selectionBox.style.left = `${selStartX}px`;
+            selectionBox.style.top = `${selStartY}px`;
+            selectionBox.style.width = '0px';
+            selectionBox.style.height = '0px';
+            selectionBox.style.display = 'block';
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isSelecting) return;
+            const maxBottom = desktopEl.clientHeight;
+            const curX = Math.max(0, Math.min(window.innerWidth, e.clientX));
+            const curY = Math.max(0, Math.min(maxBottom, e.clientY));
+
+            const left = Math.min(selStartX, curX);
+            const top = Math.min(selStartY, curY);
+            const width = Math.abs(curX - selStartX);
+            const height = Math.abs(curY - selStartY);
+
+            selectionBox.style.left = `${left}px`;
+            selectionBox.style.top = `${top}px`;
+            selectionBox.style.width = `${width}px`;
+            selectionBox.style.height = `${height}px`;
+
+            const boxRect = { left, top, right: left + width, bottom: top + height };
+            desktopIcons.forEach(icon => {
+                const r = icon.getBoundingClientRect();
+                const overlaps = !(r.right < boxRect.left || r.left > boxRect.right || r.bottom < boxRect.top || r.top > boxRect.bottom);
+                icon.classList.toggle('selected', overlaps);
+            });
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (isSelecting) {
+                isSelecting = false;
+                selectionBox.style.display = 'none';
+            }
+        });
+
+        // Settings Sidebar Navigation
+        const navButtons = document.querySelectorAll('.settings-nav-btn');
+        const settingsPanes = document.querySelectorAll('.settings-pane');
+
+        navButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                navButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const targetPane = `pane-${btn.dataset.tab}`;
+                settingsPanes.forEach(pane => {
+                    pane.classList.toggle('hidden', pane.id !== targetPane);
+                });
+            });
+        });
+
+        // Settings Info Form Logic
+        const settingsForm = document.getElementById('settings-form');
+        const settingsUsername = document.getElementById('settings-username');
+        const settingsPassword = document.getElementById('settings-password');
+        const settingsNoPassword = document.getElementById('settings-no-password');
+        const settingsTimezone = document.getElementById('settings-timezone');
+        const settingsStatus = document.getElementById('settings-status');
+
+        settingsNoPassword.addEventListener('change', () => {
+            settingsPassword.disabled = settingsNoPassword.checked;
+            if (settingsNoPassword.checked) settingsPassword.value = '';
+        });
+
+        function populateSettingsForm() {
+            if (!userData) return;
+            settingsUsername.value = userData.username;
+            settingsNoPassword.checked = !!userData.noPassword;
+            settingsPassword.disabled = !!userData.noPassword;
+            settingsPassword.value = userData.noPassword ? '' : userData.password;
+            populateTimezoneSelect(settingsTimezone, userData.timezone);
+            settingsStatus.textContent = '';
         }
 
-        class Particle {
-            constructor() {
-                this.reset();
-            }
+        settingsForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = settingsUsername.value.trim();
+            if (!username) return;
 
-            reset() {
-                this.x = Math.random() * width;
-                this.y = Math.random() * height;
-                this.radius = Math.random() * 1.5 + 1.2;
-                this.angle = Math.random() * Math.PI * 2;
-                this.baseSpeed = Math.random() * 1.0 + 0.5;
-            }
+            const noPassword = settingsNoPassword.checked || settingsPassword.value === '';
+            const password = noPassword ? '' : settingsPassword.value;
+            const timezone = settingsTimezone.value;
 
-            update() {
-                const currentSpeed = this.baseSpeed * SPEED_MULTIPLIER;
-                this.x += Math.cos(this.angle) * currentSpeed;
-                this.y += Math.sin(this.angle) * currentSpeed;
+            userData = { username, password, noPassword, timezone };
+            setCookie(COOKIE_NAME, userData);
+            applyUserDataToOS();
+            settingsStatus.textContent = 'Saved.';
+        });
 
-                if (this.x < -10) this.x = width + 10;
-                if (this.x > width + 10) this.x = -10;
-                if (this.y < -10) this.y = height + 10;
-                if (this.y > height + 10) this.y = -10;
-            }
+        document.getElementById('settings-lock-btn').addEventListener('click', () => {
+            showLockScreen();
+        });
 
-            draw() {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.fillStyle = PARTICLE_COLOR;
-                ctx.fill();
-            }
+        // Personalization: Drag & Drop Wallpaper (Images & GIFs)
+        const dropZone = document.getElementById('wallpaper-drop-zone');
+        const fileInput = document.getElementById('wallpaper-file-input');
+
+        function handleWallpaperFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                personalization.wallpaper = e.target.result;
+                savePersonalization();
+            };
+            reader.readAsDataURL(file);
         }
 
-        function initParticles() {
-            particles = [];
-            for (let i = 0; i < PARTICLE_COUNT; i++) {
-                particles.push(new Particle());
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                handleWallpaperFile(e.target.files[0]);
             }
-        }
+        });
 
-        function connectParticles() {
-            if (mouse.x === null || mouse.y === null) return;
+        ['dragenter', 'dragover'].forEach(evtName => {
+            dropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.add('drag-over');
+            });
+        });
 
-            const nearParticles = [];
-            for (let i = 0; i < particles.length; i++) {
-                const dx = particles[i].x - mouse.x;
-                const dy = particles[i].y - mouse.y;
-                const dist = Math.sqrt(dx * dx + dy * dy);
+        ['dragleave', 'drop'].forEach(evtName => {
+            dropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.remove('drag-over');
+            });
+        });
 
-                if (dist < MOUSE_RADIUS) {
-                    nearParticles.push({
-                        particle: particles[i],
-                        dist: dist
-                    });
-                }
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer && e.dataTransfer.files;
+            if (files && files[0]) {
+                handleWallpaperFile(files[0]);
             }
+        });
 
-            for (let i = 0; i < nearParticles.length; i++) {
-                const pA = nearParticles[i].particle;
-                const distToMouse = nearParticles[i].dist;
-                const mouseAlpha = (1 - distToMouse / MOUSE_RADIUS) * 0.8;
+        document.getElementById('reset-wallpaper-btn').addEventListener('click', () => {
+            personalization.wallpaper = '';
+            fileInput.value = '';
+            savePersonalization();
+        });
 
-                ctx.beginPath();
-                ctx.moveTo(pA.x, pA.y);
-                ctx.lineTo(mouse.x, mouse.y);
-                ctx.strokeStyle = `rgba(${LINE_COLOR_BASE}, ${mouseAlpha})`;
-                ctx.lineWidth = 0.8;
-                ctx.stroke();
+        // Personalization: Accent Color, Dimmer & Watermark Toggle
+        document.querySelectorAll('.accent-swatch').forEach(swatch => {
+            swatch.addEventListener('click', () => {
+                personalization.accent = swatch.dataset.color;
+                savePersonalization();
+            });
+        });
 
-                for (let j = i + 1; j < nearParticles.length; j++) {
-                    const pB = nearParticles[j].particle;
-                    const pdx = pA.x - pB.x;
-                    const pdy = pA.y - pB.y;
-                    const pDist = Math.sqrt(pdx * pdx + pdy * pdy);
+        document.getElementById('dimmer-slider').addEventListener('input', (e) => {
+            personalization.dimmer = Number(e.target.value);
+            savePersonalization();
+        });
 
-                    if (pDist < MOUSE_RADIUS * 0.8) {
-                        const interAlpha = (1 - pDist / (MOUSE_RADIUS * 0.8)) * mouseAlpha;
-                        ctx.beginPath();
-                        ctx.moveTo(pA.x, pA.y);
-                        ctx.lineTo(pB.x, pB.y);
-                        ctx.strokeStyle = `rgba(${LINE_COLOR_BASE}, ${interAlpha})`;
-                        ctx.lineWidth = 0.6;
-                        ctx.stroke();
-                    }
-                }
+        document.getElementById('toggle-watermark').addEventListener('change', (e) => {
+            personalization.showWatermark = e.target.checked;
+            savePersonalization();
+        });
+
+        // Boot Initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            loadPersonalization();
+            userData = getCookie(COOKIE_NAME);
+            setInterval(updateClocks, 1000);
+
+            if (!userData || !userData.username) {
+                openSetupScreen(false);
+            } else {
+                applyUserDataToOS();
+                showLockScreen();
             }
-        }
-
-        function animate() {
-            ctx.clearRect(0, 0, width, height);
-
-            for (let i = 0; i < particles.length; i++) {
-                particles[i].update();
-                particles[i].draw();
-            }
-
-            connectParticles();
-            requestAnimationFrame(animate);
-        }
-
-        window.addEventListener('resize', resize);
-
-        window.onload = function() {
-            resize();
-            animate();
-        };
+        });
     </script>
 </body>
 </html>
