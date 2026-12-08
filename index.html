@@ -478,7 +478,7 @@
             display: none;
         }
 
-        /* OS Windows (Resizable + Draggable) */
+        /* OS Windows (Fully resizable & draggable) */
         .os-window {
             position: absolute;
             background: rgba(26, 26, 26, 0.92);
@@ -566,23 +566,338 @@
         .window-body {
             flex: 1;
             position: relative;
-            background: rgba(20, 20, 20, 0.9);
+            background: rgb(22, 22, 22);
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        /* In-memory App Container inside Window */
+        .app-view-container {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .app-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+        }
+
+        .app-view-title {
+            color: #ffffff;
+            font-size: 2.2rem;
+            font-weight: 400;
+            letter-spacing: -0.02em;
+        }
+
+        .app-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .app-back-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(35, 35, 35, 0.85);
+            border: 1px solid rgb(51, 51, 51);
+            color: #a0a0a0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .app-back-btn:hover {
+            color: #ffffff;
+            background: rgba(45, 45, 45, 0.95);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .app-back-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .app-search-box {
+            position: relative;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .app-search-input {
+            width: 38px;
+            height: 38px;
+            border-radius: 19px;
+            background: rgba(35, 35, 35, 0.85);
+            border: 1px solid rgb(51, 51, 51);
+            color: #ffffff;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.82rem;
+            padding: 0 14px 0 38px;
+            outline: none;
+            cursor: pointer;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s, border-color 0.2s;
+        }
+
+        .app-search-box:hover .app-search-input,
+        .app-search-input:focus {
+            width: 220px;
+            cursor: text;
+            background: rgba(40, 40, 40, 0.95);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .app-search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            pointer-events: none;
+            color: #a0a0a0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .app-search-icon svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .app-search-input::placeholder {
+            color: #777;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .app-search-box:hover .app-search-input::placeholder,
+        .app-search-input:focus::placeholder {
+            opacity: 1;
+        }
+
+        .app-divider {
+            width: 100%;
+            height: 1px;
+            background-color: rgb(51, 51, 51);
+            margin: 20px 0 28px;
+            border: none;
+        }
+
+        /* Grids & Cards */
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .content-card {
+            background: rgb(30, 30, 30);
+            border: 1px solid rgb(51, 51, 51);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .content-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-thumb {
+            width: 100%;
+            height: 140px;
+            border-radius: 8px;
             overflow: hidden;
+            background: rgb(20, 20, 20);
+            margin-bottom: 14px;
+        }
+
+        .card-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .content-card:hover .card-thumb img {
+            transform: scale(1.04);
+        }
+
+        .card-title {
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .card-desc {
+            color: #999;
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+
+        /* Movie Poster Grid (Poster format with hover title) */
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+        }
+
+        .movie-card {
+            position: relative;
+            background: rgb(25, 25, 25);
+            border: 1px solid rgb(51, 51, 51);
+            border-radius: 10px;
+            overflow: hidden;
+            aspect-ratio: 2/3;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .movie-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .movie-hover-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 15, 15, 0.85);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .movie-card:hover .movie-hover-overlay {
+            opacity: 1;
+        }
+
+        .movie-hover-title {
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Movie Detail View */
+        .movie-detail-pane {
+            display: none;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .movie-detail-pane.active {
             display: flex;
         }
 
-        .window-body iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            display: block;
-            background: #181818;
+        .detail-row {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
         }
 
-        .iframe-drag-shield {
-            position: absolute;
-            inset: 0;
-            z-index: 10;
+        .detail-poster {
+            width: 160px;
+            aspect-ratio: 2/3;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid rgb(51, 51, 51);
+            flex-shrink: 0;
+        }
+
+        .detail-info {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .detail-title {
+            color: #fff;
+            font-size: 1.6rem;
+            font-weight: 500;
+        }
+
+        .detail-desc {
+            color: #aaa;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .detail-btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn-action {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: opacity 0.15s;
+        }
+
+        .btn-play {
+            background: #fff;
+            color: rgb(18, 18, 18);
+        }
+
+        .btn-play:hover {
+            opacity: 0.9;
+        }
+
+        .btn-back {
+            background: rgba(45, 45, 45, 0.9);
+            border: 1px solid rgb(51, 51, 51);
+            color: #e0e0e0;
+        }
+
+        .btn-back:hover {
+            background: rgba(60, 60, 60, 0.95);
+            color: #fff;
+        }
+
+        .no-results {
+            grid-column: 1 / -1;
+            padding: 40px 0;
+            text-align: center;
+            color: #666;
+            font-size: 0.85rem;
             display: none;
         }
 
@@ -591,13 +906,14 @@
             display: flex;
             width: 100%;
             height: 100%;
+            min-height: 380px;
         }
 
         .settings-sidebar {
-            width: 190px;
+            width: 180px;
             background: rgba(22, 22, 22, 0.75);
             border-right: 1px solid rgba(var(--accent-rgb), 0.15);
-            padding: 14px 8px;
+            padding: 10px 6px;
             display: flex;
             flex-direction: column;
             gap: 4px;
@@ -609,20 +925,20 @@
             align-items: center;
             gap: 10px;
             width: 100%;
-            padding: 9px 12px;
+            padding: 8px 10px;
             background: transparent;
             border: 1px solid transparent;
             border-radius: 6px;
             color: #a8a8a8;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             text-align: left;
             cursor: pointer;
-            transition: background 0.12s, color 0.12s, border-color 0.12s;
+            transition: background 0.12s, color 0.12s;
         }
 
         .settings-nav-btn svg {
-            width: 16px;
-            height: 16px;
+            width: 15px;
+            height: 15px;
             stroke: currentColor;
             fill: none;
             stroke-width: 1.75;
@@ -644,32 +960,32 @@
 
         .settings-main {
             flex: 1;
-            padding: 24px 26px;
+            padding: 10px 20px;
             overflow-y: auto;
         }
 
         .settings-pane h3 {
-            font-size: 1rem;
+            font-size: 0.95rem;
             font-weight: 500;
             color: var(--accent);
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         .settings-actions {
             display: flex;
             gap: 10px;
-            margin-top: 20px;
+            margin-top: 16px;
         }
 
         .btn-secondary {
-            padding: 9px 15px;
+            padding: 8px 14px;
             background: rgba(38, 38, 38, 0.85);
             border: 1px solid rgba(var(--accent-rgb), 0.25);
             border-radius: 6px;
             color: #e0e0e0;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             cursor: pointer;
-            transition: background 0.12s, color 0.12s, border-color 0.12s;
+            transition: background 0.12s, color 0.12s;
         }
 
         .btn-secondary:hover {
@@ -685,18 +1001,17 @@
         }
 
         .status-msg {
-            margin-top: 10px;
-            font-size: 0.75rem;
+            margin-top: 8px;
+            font-size: 0.72rem;
             color: var(--accent);
-            min-height: 16px;
+            min-height: 14px;
         }
 
-        /* Drop Zones */
         .drop-zone {
             border: 1.5px dashed rgba(var(--accent-rgb), 0.35);
             border-radius: 8px;
             background: rgba(18, 18, 18, 0.75);
-            padding: 16px 14px;
+            padding: 14px 12px;
             text-align: center;
             cursor: pointer;
             transition: border-color 0.15s, background 0.15s;
@@ -709,27 +1024,27 @@
         }
 
         .drop-zone-title {
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             color: #e4e4e4;
-            margin-bottom: 4px;
+            margin-bottom: 2px;
         }
 
         .drop-zone-sub {
-            font-size: 0.68rem;
-            color: #888888;
+            font-size: 0.66rem;
+            color: #888;
         }
 
         .wallpaper-preview-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-top: 10px;
+            margin-top: 8px;
             gap: 10px;
         }
 
         .wallpaper-thumb {
-            width: 64px;
-            height: 38px;
+            width: 56px;
+            height: 32px;
             border-radius: 4px;
             border: 1px solid rgba(var(--accent-rgb), 0.3);
             background-color: rgb(22, 22, 22);
@@ -738,7 +1053,6 @@
             flex-shrink: 0;
         }
 
-        /* Swatches & Sliders */
         .swatch-row {
             display: flex;
             align-items: center;
@@ -747,12 +1061,12 @@
         }
 
         .accent-swatch {
-            width: 24px;
-            height: 24px;
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
             border: 2px solid transparent;
             cursor: pointer;
-            transition: transform 0.12s, border-color 0.12s;
+            transition: transform 0.12s;
         }
 
         .accent-swatch:hover {
@@ -767,7 +1081,7 @@
         .range-row {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .range-row input[type="range"] {
@@ -777,27 +1091,26 @@
         }
 
         .range-val {
-            font-size: 0.75rem;
-            color: #aaaaaa;
-            width: 44px;
+            font-size: 0.72rem;
+            color: #aaa;
+            width: 38px;
             text-align: right;
         }
 
-        /* Audio Controls Bar */
         .audio-player-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            margin-top: 10px;
-            padding: 8px 12px;
+            margin-top: 8px;
+            padding: 8px 10px;
             background: rgba(18, 18, 18, 0.8);
             border: 1px solid rgba(var(--accent-rgb), 0.22);
             border-radius: 6px;
         }
 
         .audio-track-name {
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             color: #d0d0d0;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -811,30 +1124,28 @@
             flex-shrink: 0;
         }
 
-        /* About Pane */
         .about-wrap {
             display: flex;
             flex-direction: column;
             align-items: flex-start;
             justify-content: center;
             height: 100%;
-            padding: 12px 4px;
+            padding: 10px 2px;
         }
 
         .about-title {
-            font-size: 1.85rem;
+            font-size: 1.7rem;
             font-weight: 500;
             color: var(--accent);
-            letter-spacing: -0.02em;
         }
 
         .about-build {
-            font-size: 0.85rem;
-            color: #999999;
-            margin-top: 6px;
+            font-size: 0.8rem;
+            color: #999;
+            margin-top: 4px;
         }
 
-        /* Liquid Glass Full-Width Bottom Taskbar */
+        /* Liquid Glass Full-Width Taskbar */
         #taskbar {
             position: fixed;
             bottom: 0;
@@ -932,14 +1243,14 @@
         }
 
         #taskbar-date {
-            color: #aaaaaa;
+            color: #aaa;
             font-size: 0.68rem;
         }
     </style>
 </head>
 <body>
 
-    <!-- Boot Symbol Morphing Animation -->
+    <!-- Boot Animation Screen -->
     <div id="boot-screen">
         <canvas id="boot-canvas"></canvas>
     </div>
@@ -1065,8 +1376,8 @@
             </div>
         </div>
 
-        <!-- Generic App Window (for Games, Apps, Movies, Music) -->
-        <div class="os-window hidden" id="win-app" style="top: 60px; left: 120px; width: 750px; height: 520px;">
+        <!-- Generic In-Memory Application Window -->
+        <div class="os-window hidden" id="win-app" style="top: 60px; left: 120px; width: 780px; height: 530px;">
             <div class="window-titlebar" data-window="win-app">
                 <span class="window-title" id="win-app-title">Application</span>
                 <div class="window-controls">
@@ -1075,9 +1386,8 @@
                     <button type="button" class="win-btn close" data-target="win-app" title="Close">&times;</button>
                 </div>
             </div>
-            <div class="window-body">
-                <div class="iframe-drag-shield" id="app-iframe-shield"></div>
-                <iframe id="win-app-iframe" src="about:blank"></iframe>
+            <div class="window-body" id="win-app-body">
+                <!-- Dynamic application markup loaded directly in memory -->
             </div>
         </div>
 
@@ -1092,7 +1402,6 @@
                 </div>
             </div>
             <div class="window-body">
-                <div class="iframe-drag-shield" id="settings-iframe-shield"></div>
                 <div class="settings-shell">
                     <!-- Sidebar -->
                     <div class="settings-sidebar">
@@ -1287,7 +1596,7 @@
     <!-- Liquid Glass Selection Box -->
     <div id="selection-box"></div>
 
-    <!-- Liquid Glass Full-Width Bottom Taskbar -->
+    <!-- Liquid Glass Taskbar -->
     <div id="taskbar">
         <div class="taskbar-left" id="taskbar-windows"></div>
         <div class="taskbar-right">
@@ -1324,30 +1633,11 @@
         };
 
         const TIMEZONES = [
-            'UTC',
-            'America/New_York',
-            'America/Chicago',
-            'America/Denver',
-            'America/Los_Angeles',
-            'America/Anchorage',
-            'Pacific/Honolulu',
-            'America/Toronto',
-            'America/Vancouver',
-            'America/Sao_Paulo',
-            'Europe/London',
-            'Europe/Paris',
-            'Europe/Berlin',
-            'Europe/Madrid',
-            'Europe/Rome',
-            'Europe/Moscow',
-            'Asia/Dubai',
-            'Asia/Kolkata',
-            'Asia/Singapore',
-            'Asia/Shanghai',
-            'Asia/Tokyo',
-            'Asia/Seoul',
-            'Australia/Sydney',
-            'Pacific/Auckland'
+            'UTC', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles',
+            'America/Anchorage', 'Pacific/Honolulu', 'America/Toronto', 'America/Vancouver',
+            'America/Sao_Paulo', 'Europe/London', 'Europe/Paris', 'Europe/Berlin', 'Europe/Madrid',
+            'Europe/Rome', 'Europe/Moscow', 'Asia/Dubai', 'Asia/Kolkata', 'Asia/Singapore',
+            'Asia/Shanghai', 'Asia/Tokyo', 'Asia/Seoul', 'Australia/Sydney', 'Pacific/Auckland'
         ];
 
         function hexToRgbString(hex) {
@@ -1365,11 +1655,11 @@
             }
         }
 
+        // Boot Animation
         function runBootAnimation(onComplete) {
             const bootScreen = document.getElementById('boot-screen');
             const canvas = document.getElementById('boot-canvas');
             const ctx = canvas.getContext('2d');
-
             const w = canvas.width = window.innerWidth;
             const h = canvas.height = window.innerHeight;
 
@@ -1391,8 +1681,7 @@
 
             for (let y = 0; y < h; y += step) {
                 for (let x = 0; x < w; x += step) {
-                    const alpha = imgData[(y * w + x) * 4 + 3];
-                    if (alpha > 140) {
+                    if (imgData[(y * w + x) * 4 + 3] > 140) {
                         targets.push({ x, y });
                     }
                 }
@@ -1417,7 +1706,6 @@
                 const elapsed = now - startTime;
                 ctx.fillStyle = '#000000';
                 ctx.fillRect(0, 0, w, h);
-
                 ctx.font = `400 ${Math.max(10, step + 2)}px "Fira Code", monospace`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
@@ -1425,13 +1713,9 @@
                 for (let i = 0; i < particles.length; i++) {
                     const p = particles[i];
                     let rawProgress = Math.min(1, (elapsed / gatherDuration) * p.speedOffset);
-                    const ease = rawProgress < 0.5
-                        ? 4 * rawProgress * rawProgress * rawProgress
-                        : 1 - Math.pow(-2 * rawProgress + 2, 3) / 2;
-
+                    const ease = rawProgress < 0.5 ? 4 * rawProgress * rawProgress * rawProgress : 1 - Math.pow(-2 * rawProgress + 2, 3) / 2;
                     const curX = p.startX + (p.targetX - p.startX) * ease;
                     const curY = p.startY + (p.targetY - p.startY) * ease;
-
                     const brightness = Math.floor(130 + ease * 125);
                     ctx.fillStyle = `rgb(${brightness}, ${brightness}, ${brightness})`;
                     ctx.fillText(p.char, curX, curY);
@@ -1443,12 +1727,9 @@
                     finished = true;
                     onComplete();
                     bootScreen.classList.add('fade-out');
-                    setTimeout(() => {
-                        bootScreen.classList.add('hidden');
-                    }, 800);
+                    setTimeout(() => bootScreen.classList.add('hidden'), 800);
                 }
             }
-
             requestAnimationFrame(frame);
         }
 
@@ -1460,27 +1741,19 @@
         function getCookie(name) {
             const match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1') + '=([^;]*)'));
             if (!match) return null;
-            try {
-                return JSON.parse(decodeURIComponent(match[1]));
-            } catch {
-                return null;
-            }
+            try { return JSON.parse(decodeURIComponent(match[1])); } catch { return null; }
         }
 
         function loadPersonalization() {
             try {
                 const saved = localStorage.getItem(PREFS_STORAGE_KEY);
-                if (saved) {
-                    personalization = { ...personalization, ...JSON.parse(saved) };
-                }
+                if (saved) personalization = { ...personalization, ...JSON.parse(saved) };
             } catch {}
             applyPersonalization();
         }
 
         function savePersonalization() {
-            try {
-                localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(personalization));
-            } catch {}
+            try { localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(personalization)); } catch {}
             applyPersonalization();
         }
 
@@ -1532,15 +1805,6 @@
                 desktop.classList.remove('taskbar-top');
             }
 
-            const fontSel = document.getElementById('setting-font');
-            const blurSel = document.getElementById('setting-blur');
-            const radSel = document.getElementById('setting-radius');
-            const posSel = document.getElementById('setting-taskbar-pos');
-            if (fontSel) fontSel.value = personalization.fontFamily;
-            if (blurSel) blurSel.value = personalization.glassBlur;
-            if (radSel) radSel.value = personalization.windowRadius;
-            if (posSel) posSel.value = personalization.taskbarPos;
-
             const showWm = personalization.showWatermark !== false;
             watermark.classList.toggle('hidden', !showWm);
             document.getElementById('toggle-watermark').checked = showWm;
@@ -1551,21 +1815,14 @@
         function populateTimezoneSelect(selectEl, selectedTz) {
             const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
             const list = [...TIMEZONES];
-            if (localTz && !list.includes(localTz)) {
-                list.unshift(localTz);
-            }
-            if (selectedTz && !list.includes(selectedTz)) {
-                list.unshift(selectedTz);
-            }
-
+            if (localTz && !list.includes(localTz)) list.unshift(localTz);
+            if (selectedTz && !list.includes(selectedTz)) list.unshift(selectedTz);
             selectEl.innerHTML = '';
             list.forEach(tz => {
                 const opt = document.createElement('option');
                 opt.value = tz;
                 opt.textContent = tz.replace(/_/g, ' ');
-                if (tz === (selectedTz || localTz || 'UTC')) {
-                    opt.selected = true;
-                }
+                if (tz === (selectedTz || localTz || 'UTC')) opt.selected = true;
                 selectEl.appendChild(opt);
             });
         }
@@ -1574,28 +1831,10 @@
             const tz = (userData && userData.timezone) || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
             const now = new Date();
             const is24 = !!personalization.use24Hour;
-
             try {
-                const timeStr = new Intl.DateTimeFormat('en-US', {
-                    timeZone: tz,
-                    hour: 'numeric',
-                    minute: '2-digit',
-                    hour12: !is24
-                }).format(now);
-
-                const lockDateStr = new Intl.DateTimeFormat('en-US', {
-                    timeZone: tz,
-                    weekday: 'long',
-                    month: 'long',
-                    day: 'numeric'
-                }).format(now);
-
-                const shortDateStr = new Intl.DateTimeFormat('en-US', {
-                    timeZone: tz,
-                    month: 'numeric',
-                    day: 'numeric',
-                    year: 'numeric'
-                }).format(now);
+                const timeStr = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: !is24 }).format(now);
+                const lockDateStr = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'long', month: 'long', day: 'numeric' }).format(now);
+                const shortDateStr = new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'numeric', day: 'numeric', year: 'numeric' }).format(now);
 
                 document.getElementById('lock-time').textContent = timeStr;
                 document.getElementById('lock-date').textContent = lockDateStr;
@@ -1607,13 +1846,13 @@
             }
         }
 
+        // Setup & Lock logic
         const setupScreen = document.getElementById('setup-screen');
         const setupForm = document.getElementById('setup-form');
         const setupUsername = document.getElementById('setup-username');
         const setupPassword = document.getElementById('setup-password');
         const setupNoPassword = document.getElementById('setup-no-password');
         const setupTimezone = document.getElementById('setup-timezone');
-
         const setupWpDrop = document.getElementById('setup-wp-drop');
         const setupWpInput = document.getElementById('setup-wp-input');
         const setupWpStatus = document.getElementById('setup-wp-status');
@@ -1638,7 +1877,7 @@
             setupSelectedWallpaper = dataUrl;
             if (dataUrl) {
                 setupWpThumb.style.backgroundImage = `url("${dataUrl}")`;
-                setupWpStatus.textContent = `Selected: ${label || 'Custom Wallpaper'}`;
+                setupWpStatus.textContent = `Selected: ${label || 'Custom'}`;
                 setupWpDefaultBtn.classList.remove('active-choice');
             } else {
                 setupWpThumb.style.backgroundImage = 'none';
@@ -1647,45 +1886,14 @@
             }
         }
 
-        function handleSetupWallpaperFile(file) {
-            if (!file || !file.type.startsWith('image/')) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                updateSetupWallpaperUI(e.target.result, file.name);
-            };
-            reader.readAsDataURL(file);
-        }
-
         setupWpDrop.addEventListener('click', () => setupWpInput.click());
         setupWpInput.addEventListener('change', (e) => {
             if (e.target.files && e.target.files[0]) {
-                handleSetupWallpaperFile(e.target.files[0]);
+                const reader = new FileReader();
+                reader.onload = (evt) => updateSetupWallpaperUI(evt.target.result, e.target.files[0].name);
+                reader.readAsDataURL(e.target.files[0]);
             }
         });
-
-        ['dragenter', 'dragover'].forEach(evtName => {
-            setupWpDrop.addEventListener(evtName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setupWpDrop.classList.add('drag-over');
-            });
-        });
-
-        ['dragleave', 'drop'].forEach(evtName => {
-            setupWpDrop.addEventListener(evtName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setupWpDrop.classList.remove('drag-over');
-            });
-        });
-
-        setupWpDrop.addEventListener('drop', (e) => {
-            const files = e.dataTransfer && e.dataTransfer.files;
-            if (files && files[0]) {
-                handleSetupWallpaperFile(files[0]);
-            }
-        });
-
         setupWpDefaultBtn.addEventListener('click', () => {
             setupWpInput.value = '';
             updateSetupWallpaperUI('', 'Default');
@@ -1698,7 +1906,7 @@
                 setupNoPassword.checked = !!userData.noPassword;
                 setupPassword.disabled = !!userData.noPassword;
                 setupPassword.value = userData.noPassword ? '' : (userData.password || '');
-                updateSetupWallpaperUI(personalization.wallpaper || '', personalization.wallpaper ? 'Current Wallpaper' : 'Default');
+                updateSetupWallpaperUI(personalization.wallpaper || '', personalization.wallpaper ? 'Current' : 'Default');
             } else {
                 setupUsername.value = '';
                 setupNoPassword.checked = false;
@@ -1715,14 +1923,12 @@
             e.preventDefault();
             const username = setupUsername.value.trim();
             if (!username) return;
-
             const noPassword = setupNoPassword.checked || setupPassword.value === '';
             const password = noPassword ? '' : setupPassword.value;
             const timezone = setupTimezone.value;
 
             userData = { username, password, noPassword, timezone };
             setCookie(COOKIE_NAME, userData);
-
             personalization.wallpaper = setupSelectedWallpaper;
             savePersonalization();
 
@@ -1775,64 +1981,202 @@
             }
         });
 
-        changeInfoBtn.addEventListener('click', () => {
-            openSetupScreen(true);
-        });
+        changeInfoBtn.addEventListener('click', () => openSetupScreen(true));
 
         let swipeStartY = null;
         let currentSwipeDelta = 0;
-
-        function handleSwipeStart(clientY) {
-            if (!passwordVerified) return;
-            swipeStartY = clientY;
-            lockScreen.style.transition = 'none';
-        }
-
-        function handleSwipeMove(clientY) {
-            if (swipeStartY === null || !passwordVerified) return;
-            currentSwipeDelta = clientY - swipeStartY;
-            if (currentSwipeDelta < 0) {
-                lockScreen.style.transform = `translateY(${currentSwipeDelta}px)`;
+        window.addEventListener('mousedown', (e) => {
+            if (e.target.closest('#swipe-zone') && passwordVerified) {
+                swipeStartY = e.clientY;
+                lockScreen.style.transition = 'none';
             }
-        }
-
-        function handleSwipeEnd() {
-            if (swipeStartY === null || !passwordVerified) return;
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (swipeStartY === null) return;
+            currentSwipeDelta = e.clientY - swipeStartY;
+            if (currentSwipeDelta < 0) lockScreen.style.transform = `translateY(${currentSwipeDelta}px)`;
+        });
+        window.addEventListener('mouseup', () => {
+            if (swipeStartY === null) return;
             lockScreen.style.transition = 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease';
             if (currentSwipeDelta < -70) {
-                unlockDesktop();
+                lockScreen.classList.add('unlocked-anim');
+                setTimeout(() => lockScreen.classList.add('hidden'), 300);
+                enterFullscreen();
             } else {
                 lockScreen.style.transform = 'translateY(0)';
             }
             swipeStartY = null;
             currentSwipeDelta = 0;
-        }
+        });
 
-        swipeZone.addEventListener('mousedown', (e) => handleSwipeStart(e.clientY));
-        window.addEventListener('mousemove', (e) => handleSwipeMove(e.clientY));
-        window.addEventListener('mouseup', handleSwipeEnd);
+        // ==========================================
+        // IN-MEMORY OS APPS DEFINITIONS
+        // ==========================================
+        const APPS_DB = {
+            games: {
+                title: "Games",
+                data: [
+                    { name: "10 Minutes Till Dawn", desc: "A zombie shootout game where the goal is to last 10 minutes without dying.", image: "https://raw.githubusercontent.com/murt391/canopyos/main/Games/Icons/10mins.png", link: "Games/10mins.html" },
+                    { name: "1v1.lol", desc: "A battle royale game inspired by fortnite.", image: "https://raw.githubusercontent.com/murt391/canopyos/main/Games/Icons/1v1.png", link: "Games/1v1.html" }
+                ],
+                render(container) {
+                    container.innerHTML = `
+                        <div class="app-view-container">
+                            <div class="app-header-row">
+                                <h1 class="app-view-title">Games</h1>
+                                <div class="app-header-actions">
+                                    <div class="app-search-box">
+                                        <input type="text" id="app-search" class="app-search-input" placeholder="Search..." autocomplete="off">
+                                        <div class="app-search-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr class="app-divider">
+                            <div class="app-grid" id="game-items-grid"></div>
+                            <div class="no-results" id="game-no-res">No games found matching your search.</div>
+                        </div>
+                    `;
+                    const grid = container.querySelector('#game-items-grid');
+                    const noRes = container.querySelector('#game-no-res');
+                    const searchInput = container.querySelector('#app-search');
 
-        swipeZone.addEventListener('touchstart', (e) => {
-            if (e.touches.length > 0) handleSwipeStart(e.touches[0].clientY);
-        }, { passive: true });
-        window.addEventListener('touchmove', (e) => {
-            if (e.touches.length > 0) handleSwipeMove(e.touches[0].clientY);
-        }, { passive: true });
-        window.addEventListener('touchend', handleSwipeEnd);
+                    function drawList(items) {
+                        grid.innerHTML = '';
+                        if (items.length === 0) { noRes.style.display = 'block'; return; }
+                        noRes.style.display = 'none';
 
-        function unlockDesktop() {
-            lockScreen.classList.add('unlocked-anim');
-            setTimeout(() => {
-                lockScreen.classList.add('hidden');
-            }, 300);
-            enterFullscreen();
+                        items.forEach(item => {
+                            const card = document.createElement('a');
+                            card.href = item.link;
+                            card.target = "_blank";
+                            card.className = 'content-card';
+                            card.innerHTML = `
+                                <div class="card-thumb"><img src="${item.image}" alt="${item.name}" onerror="this.src='https://placehold.co/400x300/191919/fff?text=${encodeURIComponent(item.name)}'"></div>
+                                <h2 class="card-title">${item.name}</h2>
+                                <p class="card-desc">${item.desc}</p>
+                            `;
+                            grid.appendChild(card);
+                        });
+                    }
 
-            if (bgAudio.src && bgAudio.paused && !userPausedMusic) {
-                bgAudio.play().then(() => {
-                    musicPlayBtn.textContent = 'Pause';
-                }).catch(() => {});
+                    drawList(this.data);
+                    searchInput.addEventListener('input', (e) => {
+                        const q = e.target.value.toLowerCase().trim();
+                        drawList(this.data.filter(i => i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q)));
+                    });
+                }
+            },
+            apps: {
+                title: "Apps",
+                data: [
+                    { name: "10 Minutes Till Dawn", desc: "A zombie shootout game where the goal is to last 10 minutes without dying.", image: "https://raw.githubusercontent.com/murt391/canopyos/main/Games/Icons/10mins.png", link: "Games/10mins.html" }
+                ],
+                render(container) {
+                    APPS_DB.games.render(container);
+                    container.querySelector('.app-view-title').textContent = 'Apps';
+                }
+            },
+            movies: {
+                title: "Movies",
+                data: [
+                    { id: "bbn", name: "Big Buck Bunny", desc: "A large and lovable rabbit deals with forest bullies in this classic open-source animated short film.", poster: "https://upload.wikimedia.org/wikipedia/commons/c/c5/Big_buck_bunny_poster_big.jpg", video: "Movies/BigBuckBunny.mp4" }
+                ],
+                render(container) {
+                    container.innerHTML = `
+                        <div class="app-view-container">
+                            <div class="app-header-row">
+                                <h1 class="app-view-title" id="mov-heading">Movies</h1>
+                                <div class="app-header-actions" id="mov-actions">
+                                    <div class="app-search-box" id="mov-search-box">
+                                        <input type="text" id="mov-search" class="app-search-input" placeholder="Search..." autocomplete="off">
+                                        <div class="app-search-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr class="app-divider">
+                            <div id="mov-grid-view">
+                                <div class="movie-grid" id="mov-grid"></div>
+                                <div class="no-results" id="mov-no-res">No movies found matching your search.</div>
+                            </div>
+                            <div class="movie-detail-pane" id="mov-detail">
+                                <div class="detail-row">
+                                    <img id="dt-poster" class="detail-poster" src="" alt="Poster">
+                                    <div class="detail-info">
+                                        <h2 class="detail-title" id="dt-title"></h2>
+                                        <p class="detail-desc" id="dt-desc"></p>
+                                        <div class="detail-btn-row">
+                                            <a id="dt-play" href="#" target="_blank" class="btn-action btn-play">Play</a>
+                                            <button type="button" class="btn-action btn-back" id="dt-back">Back</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    const gridView = container.querySelector('#mov-grid-view');
+                    const detailPane = container.querySelector('#mov-detail');
+                    const movGrid = container.querySelector('#mov-grid');
+                    const movNoRes = container.querySelector('#mov-no-res');
+                    const searchInput = container.querySelector('#mov-search');
+                    const heading = container.querySelector('#mov-heading');
+                    const searchBox = container.querySelector('#mov-search-box');
+
+                    function renderList(list) {
+                        movGrid.innerHTML = '';
+                        if (list.length === 0) { movNoRes.style.display = 'block'; return; }
+                        movNoRes.style.display = 'none';
+
+                        list.forEach(m => {
+                            const card = document.createElement('div');
+                            card.className = 'movie-card';
+                            card.innerHTML = `
+                                <img src="${m.poster}" alt="${m.name}" onerror="this.src='https://placehold.co/300x450/191919/fff?text=${encodeURIComponent(m.name)}'">
+                                <div class="movie-hover-overlay"><span class="movie-hover-title">${m.name}</span></div>
+                            `;
+                            card.addEventListener('click', () => {
+                                heading.textContent = m.name;
+                                searchBox.style.display = 'none';
+                                gridView.style.display = 'none';
+                                detailPane.classList.add('active');
+
+                                container.querySelector('#dt-poster').src = m.poster;
+                                container.querySelector('#dt-title').textContent = m.name;
+                                container.querySelector('#dt-desc').textContent = m.desc;
+                                container.querySelector('#dt-play').href = m.video;
+                            });
+                            movGrid.appendChild(card);
+                        });
+                    }
+
+                    renderList(this.data);
+
+                    container.querySelector('#dt-back').addEventListener('click', () => {
+                        detailPane.classList.remove('active');
+                        gridView.style.display = 'block';
+                        searchBox.style.display = 'flex';
+                        heading.textContent = 'Movies';
+                    });
+
+                    searchInput.addEventListener('input', (e) => {
+                        const q = e.target.value.toLowerCase().trim();
+                        renderList(this.data.filter(m => m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q)));
+                    });
+                }
+            },
+            music: {
+                title: "Music",
+                render(container) {
+                    container.innerHTML = `
+                        <div class="app-view-container">
+                            <h1 class="app-view-title">Music Player</h1>
+                            <hr class="app-divider">
+                            <p style="color:#aaa; font-size:0.85rem;">Use Settings &gt; Audio to upload background tracks or stream your local music library.</p>
+                        </div>
+                    `;
+                }
             }
-        }
+        };
 
         // Window Management
         const taskbarWindows = document.getElementById('taskbar-windows');
@@ -1868,11 +2212,14 @@
             });
         }
 
-        function openAppWindow(appName, appTitle, url) {
+        function openAppWindow(appKey) {
+            const app = APPS_DB[appKey];
+            if (!app) return;
             const win = document.getElementById('win-app');
-            const iframe = document.getElementById('win-app-iframe');
-            document.getElementById('win-app-title').textContent = appTitle;
-            iframe.src = url;
+            const body = document.getElementById('win-app-body');
+            document.getElementById('win-app-title').textContent = app.title;
+            app.render(body);
+
             win.dataset.open = 'true';
             win.classList.remove('hidden');
             focusWindow(win);
@@ -1893,8 +2240,7 @@
         document.querySelectorAll('.win-btn.minimize').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                const win = document.getElementById(btn.dataset.target);
-                win.classList.add('hidden');
+                document.getElementById(btn.dataset.target).classList.add('hidden');
                 updateTaskbarTabs();
             });
         });
@@ -1915,42 +2261,11 @@
                 win.classList.add('hidden');
                 win.classList.remove('maximized');
                 win.dataset.open = 'false';
-                if (win.id === 'win-app') {
-                    document.getElementById('win-app-iframe').src = 'about:blank';
-                }
                 updateTaskbarTabs();
             });
         });
 
-        // Shield iframes during window dragging / resizing so mouse events don't get trapped
-        function setupWindowShields() {
-            const shields = {
-                'win-app': document.getElementById('app-iframe-shield'),
-                'win-settings': document.getElementById('settings-iframe-shield')
-            };
-
-            document.querySelectorAll('.os-window').forEach(win => {
-                const shield = shields[win.id];
-                if (!shield) return;
-
-                const observer = new MutationObserver(() => {
-                    // Check if resizing or moving
-                });
-                // We toggle the shield on mousedown of titlebar or resize handles
-                const titlebar = win.querySelector('.window-titlebar');
-                titlebar.addEventListener('mousedown', () => {
-                    shield.style.display = 'block';
-                });
-            });
-
-            window.addEventListener('mouseup', () => {
-                Object.values(shields).forEach(s => {
-                    if (s) s.style.display = 'none';
-                });
-            });
-        }
-        setupWindowShields();
-
+        // Window dragging
         let draggingWin = null;
         let dragOffsetX = 0;
         let dragOffsetY = 0;
@@ -1960,7 +2275,6 @@
                 if (e.target.closest('.win-btn')) return;
                 const win = document.getElementById(bar.dataset.window);
                 if (win.classList.contains('maximized')) return;
-
                 draggingWin = win;
                 focusWindow(win);
                 const rect = win.getBoundingClientRect();
@@ -1974,105 +2288,33 @@
             const desktop = document.getElementById('desktop');
             const maxX = desktop.clientWidth - 80;
             const maxY = desktop.clientHeight - 46 - 38;
-            const nextX = Math.max(-draggingWin.offsetWidth + 80, Math.min(maxX, e.clientX - dragOffsetX));
-            const nextY = Math.max(0, Math.min(maxY, e.clientY - dragOffsetY));
-            draggingWin.style.left = `${nextX}px`;
-            draggingWin.style.top = `${nextY}px`;
+            draggingWin.style.left = `${Math.max(-draggingWin.offsetWidth + 80, Math.min(maxX, e.clientX - dragOffsetX))}px`;
+            draggingWin.style.top = `${Math.max(0, Math.min(maxY, e.clientY - dragOffsetY))}px`;
         });
 
-        window.addEventListener('mouseup', () => {
-            draggingWin = null;
-        });
+        window.addEventListener('mouseup', () => { draggingWin = null; });
 
-        // Desktop Icons setup opening html pages inside the resizable OS windows
-        const desktopIcons = document.querySelectorAll('.desktop-icon');
-
-        desktopIcons.forEach(icon => {
+        // Desktop Icons Event Bindings
+        document.querySelectorAll('.desktop-icon').forEach(icon => {
             icon.addEventListener('click', (e) => {
                 e.stopPropagation();
-                desktopIcons.forEach(i => i.classList.remove('selected'));
+                document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
                 icon.classList.add('selected');
-
-                const appName = icon.dataset.app;
-                if (appName === 'games') {
-                    openAppWindow('games', 'Games', 'games.html');
-                } else if (appName === 'apps') {
-                    openAppWindow('apps', 'Apps', 'apps.html');
-                } else if (appName === 'movies') {
-                    openAppWindow('movies', 'Movies', 'movies.html');
-                } else if (appName === 'music') {
-                    openAppWindow('music', 'Music', 'music.html');
-                } else if (appName === 'settings') {
-                    openSettingsWindow();
-                }
+                const appKey = icon.dataset.app;
+                if (appKey === 'settings') openSettingsWindow();
+                else if (APPS_DB[appKey]) openAppWindow(appKey);
             });
         });
 
-        const desktopEl = document.getElementById('desktop');
-        const selectionBox = document.getElementById('selection-box');
-        let isSelecting = false;
-        let selStartX = 0;
-        let selStartY = 0;
-
-        desktopEl.addEventListener('mousedown', (e) => {
-            if (e.button !== 0) return;
-            if (e.target.closest('.os-window') || e.target.closest('.desktop-icon') || e.target.closest('#taskbar')) return;
-
-            desktopIcons.forEach(i => i.classList.remove('selected'));
-            isSelecting = true;
-            selStartX = e.clientX;
-            selStartY = e.clientY;
-
-            selectionBox.style.left = `${selStartX}px`;
-            selectionBox.style.top = `${selStartY}px`;
-            selectionBox.style.width = '0px';
-            selectionBox.style.height = '0px';
-            selectionBox.style.display = 'block';
-        });
-
-        window.addEventListener('mousemove', (e) => {
-            if (!isSelecting) return;
-            const maxBottom = window.innerHeight - 46;
-            const curX = Math.max(0, Math.min(window.innerWidth, e.clientX));
-            const curY = Math.max(0, Math.min(maxBottom, e.clientY));
-
-            const left = Math.min(selStartX, curX);
-            const top = Math.min(selStartY, curY);
-            const width = Math.abs(curX - selStartX);
-            const height = Math.abs(curY - selStartY);
-
-            selectionBox.style.left = `${left}px`;
-            selectionBox.style.top = `${top}px`;
-            selectionBox.style.width = `${width}px`;
-            selectionBox.style.height = `${height}px`;
-
-            const boxRect = { left, top, right: left + width, bottom: top + height };
-            desktopIcons.forEach(icon => {
-                const r = icon.getBoundingClientRect();
-                const overlaps = !(r.right < boxRect.left || r.left > boxRect.right || r.bottom < boxRect.top || r.top > boxRect.bottom);
-                icon.classList.toggle('selected', overlaps);
-            });
-        });
-
-        window.addEventListener('mouseup', () => {
-            if (isSelecting) {
-                isSelecting = false;
-                selectionBox.style.display = 'none';
-            }
-        });
-
+        // Settings Navigation & State
         const navButtons = document.querySelectorAll('.settings-nav-btn');
         const settingsPanes = document.querySelectorAll('.settings-pane');
-
         navButtons.forEach(btn => {
             btn.addEventListener('click', () => {
                 navButtons.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-
-                const targetPane = `pane-${btn.dataset.tab}`;
-                settingsPanes.forEach(pane => {
-                    pane.classList.toggle('hidden', pane.id !== targetPane);
-                });
+                const target = `pane-${btn.dataset.tab}`;
+                settingsPanes.forEach(pane => pane.classList.toggle('hidden', pane.id !== target));
             });
         });
 
@@ -2104,115 +2346,46 @@
             e.preventDefault();
             const username = settingsUsername.value.trim();
             if (!username) return;
-
-            const noPassword = settingsNoPassword.checked || settingsPassword.value === '';
-            const password = noPassword ? '' : settingsPassword.value;
-            const timezone = settingsTimezone.value;
-
-            userData = { username, password, noPassword, timezone };
+            userData = {
+                username,
+                password: settingsNoPassword.checked ? '' : settingsPassword.value,
+                noPassword: settingsNoPassword.checked || settingsPassword.value === '',
+                timezone: settingsTimezone.value
+            };
             setCookie(COOKIE_NAME, userData);
-
             personalization.use24Hour = settings24h.checked;
             savePersonalization();
             applyUserDataToOS();
             settingsStatus.textContent = 'Saved.';
         });
 
-        document.getElementById('settings-lock-btn').addEventListener('click', () => {
-            showLockScreen();
-        });
+        document.getElementById('settings-lock-btn').addEventListener('click', showLockScreen);
+        document.getElementById('setting-font').addEventListener('change', (e) => { personalization.fontFamily = e.target.value; savePersonalization(); });
+        document.getElementById('setting-blur').addEventListener('change', (e) => { personalization.glassBlur = e.target.value; savePersonalization(); });
+        document.getElementById('setting-radius').addEventListener('change', (e) => { personalization.windowRadius = e.target.value; savePersonalization(); });
+        document.getElementById('setting-taskbar-pos').addEventListener('change', (e) => { personalization.taskbarPos = e.target.value; savePersonalization(); });
 
-        document.getElementById('setting-font').addEventListener('change', (e) => {
-            personalization.fontFamily = e.target.value;
-            savePersonalization();
-        });
-
-        document.getElementById('setting-blur').addEventListener('change', (e) => {
-            personalization.glassBlur = e.target.value;
-            savePersonalization();
-        });
-
-        document.getElementById('setting-radius').addEventListener('change', (e) => {
-            personalization.windowRadius = e.target.value;
-            savePersonalization();
-        });
-
-        document.getElementById('setting-taskbar-pos').addEventListener('change', (e) => {
-            personalization.taskbarPos = e.target.value;
-            savePersonalization();
-        });
-
+        // Wallpapers & Audio setup
         const dropZone = document.getElementById('wallpaper-drop-zone');
         const fileInput = document.getElementById('wallpaper-file-input');
-
-        function handleWallpaperFile(file) {
-            if (!file || !file.type.startsWith('image/')) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                personalization.wallpaper = e.target.result;
-                savePersonalization();
-            };
-            reader.readAsDataURL(file);
-        }
-
         dropZone.addEventListener('click', () => fileInput.click());
         fileInput.addEventListener('change', (e) => {
             if (e.target.files && e.target.files[0]) {
-                handleWallpaperFile(e.target.files[0]);
+                const reader = new FileReader();
+                reader.onload = (evt) => { personalization.wallpaper = evt.target.result; savePersonalization(); };
+                reader.readAsDataURL(e.target.files[0]);
             }
         });
+        document.getElementById('reset-wallpaper-btn').addEventListener('click', () => { personalization.wallpaper = ''; fileInput.value = ''; savePersonalization(); });
 
-        ['dragenter', 'dragover'].forEach(evtName => {
-            dropZone.addEventListener(evtName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropZone.classList.add('drag-over');
-            });
+        document.querySelectorAll('.accent-swatch').forEach(sw => {
+            sw.addEventListener('click', () => { personalization.accent = sw.dataset.color; savePersonalization(); });
         });
+        document.getElementById('dimmer-slider').addEventListener('input', (e) => { personalization.dimmer = Number(e.target.value); savePersonalization(); });
+        document.getElementById('scale-slider').addEventListener('input', (e) => { personalization.iconScale = Number(e.target.value); savePersonalization(); });
+        document.getElementById('toggle-watermark').addEventListener('change', (e) => { personalization.showWatermark = e.target.checked; savePersonalization(); });
 
-        ['dragleave', 'drop'].forEach(evtName => {
-            dropZone.addEventListener(evtName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                dropZone.classList.remove('drag-over');
-            });
-        });
-
-        dropZone.addEventListener('drop', (e) => {
-            const files = e.dataTransfer && e.dataTransfer.files;
-            if (files && files[0]) {
-                handleWallpaperFile(files[0]);
-            }
-        });
-
-        document.getElementById('reset-wallpaper-btn').addEventListener('click', () => {
-            personalization.wallpaper = '';
-            fileInput.value = '';
-            savePersonalization();
-        });
-
-        document.querySelectorAll('.accent-swatch').forEach(swatch => {
-            swatch.addEventListener('click', () => {
-                personalization.accent = swatch.dataset.color;
-                savePersonalization();
-            });
-        });
-
-        document.getElementById('dimmer-slider').addEventListener('input', (e) => {
-            personalization.dimmer = Number(e.target.value);
-            savePersonalization();
-        });
-
-        document.getElementById('scale-slider').addEventListener('input', (e) => {
-            personalization.iconScale = Number(e.target.value);
-            savePersonalization();
-        });
-
-        document.getElementById('toggle-watermark').addEventListener('change', (e) => {
-            personalization.showWatermark = e.target.checked;
-            savePersonalization();
-        });
-
+        // Audio Player
         const bgAudio = document.getElementById('bg-music-player');
         const musicDropZone = document.getElementById('music-drop-zone');
         const musicFileInput = document.getElementById('music-file-input');
@@ -2229,137 +2402,52 @@
                 const saved = localStorage.getItem(MUSIC_STORAGE_KEY);
                 if (saved) {
                     const parsed = JSON.parse(saved);
-                    if (parsed.dataUrl) {
-                        bgAudio.src = parsed.dataUrl;
-                        musicTrackName.textContent = parsed.name || 'Saved Track';
-                    }
-                    if (typeof parsed.volume === 'number') {
-                        bgAudio.volume = parsed.volume / 100;
-                        musicVolumeSlider.value = parsed.volume;
-                        musicVolumeVal.textContent = `${parsed.volume}%`;
-                    } else {
-                        bgAudio.volume = 0.5;
-                    }
-                    if (typeof parsed.loop === 'boolean') {
-                        bgAudio.loop = parsed.loop;
-                        musicLoopToggle.checked = parsed.loop;
-                    }
-                } else {
-                    bgAudio.volume = 0.5;
-                }
-            } catch {
-                bgAudio.volume = 0.5;
-            }
-        }
-
-        function handleMusicFile(file) {
-            if (!file || !file.type.startsWith('audio/')) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const dataUrl = e.target.result;
-                bgAudio.src = dataUrl;
-                musicTrackName.textContent = file.name;
-                userPausedMusic = false;
-
-                try {
-                    localStorage.setItem(MUSIC_STORAGE_KEY, JSON.stringify({
-                        name: file.name,
-                        dataUrl,
-                        volume: Number(musicVolumeSlider.value),
-                        loop: musicLoopToggle.checked
-                    }));
-                } catch {}
-
-                bgAudio.play().then(() => {
-                    musicPlayBtn.textContent = 'Pause';
-                }).catch(() => {
-                    musicPlayBtn.textContent = 'Play';
-                });
-            };
-            reader.readAsDataURL(file);
+                    if (parsed.dataUrl) { bgAudio.src = parsed.dataUrl; musicTrackName.textContent = parsed.name || 'Track'; }
+                    if (typeof parsed.volume === 'number') { bgAudio.volume = parsed.volume / 100; musicVolumeSlider.value = parsed.volume; musicVolumeVal.textContent = `${parsed.volume}%`; }
+                    if (typeof parsed.loop === 'boolean') { bgAudio.loop = parsed.loop; musicLoopToggle.checked = parsed.loop; }
+                } else { bgAudio.volume = 0.5; }
+            } catch { bgAudio.volume = 0.5; }
         }
 
         musicDropZone.addEventListener('click', () => musicFileInput.click());
         musicFileInput.addEventListener('change', (e) => {
             if (e.target.files && e.target.files[0]) {
-                handleMusicFile(e.target.files[0]);
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    bgAudio.src = evt.target.result;
+                    musicTrackName.textContent = e.target.files[0].name;
+                    localStorage.setItem(MUSIC_STORAGE_KEY, JSON.stringify({ name: e.target.files[0].name, dataUrl: evt.target.result, volume: Number(musicVolumeSlider.value), loop: musicLoopToggle.checked }));
+                    bgAudio.play().then(() => { musicPlayBtn.textContent = 'Pause'; }).catch(() => {});
+                };
+                reader.readAsDataURL(e.target.files[0]);
             }
         });
-
-        ['dragenter', 'dragover'].forEach(evtName => {
-            musicDropZone.addEventListener(evtName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                musicDropZone.classList.add('drag-over');
-            });
-        });
-
-        ['dragleave', 'drop'].forEach(evtName => {
-            musicDropZone.addEventListener('drop', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                musicDropZone.classList.remove('drag-over');
-            });
-        });
-
         musicPlayBtn.addEventListener('click', () => {
             if (!bgAudio.src) return;
-            if (bgAudio.paused) {
-                userPausedMusic = false;
-                bgAudio.play().then(() => {
-                    musicPlayBtn.textContent = 'Pause';
-                }).catch(() => {});
-            } else {
-                userPausedMusic = true;
-                bgAudio.pause();
-                musicPlayBtn.textContent = 'Play';
-            }
+            if (bgAudio.paused) { userPausedMusic = false; bgAudio.play().then(() => musicPlayBtn.textContent = 'Pause').catch(() => {}); }
+            else { userPausedMusic = true; bgAudio.pause(); musicPlayBtn.textContent = 'Play'; }
         });
-
         musicClearBtn.addEventListener('click', () => {
-            bgAudio.pause();
-            bgAudio.removeAttribute('src');
-            bgAudio.load();
-            musicTrackName.textContent = 'No track loaded';
-            musicPlayBtn.textContent = 'Play';
-            musicFileInput.value = '';
-            try {
-                localStorage.removeItem(MUSIC_STORAGE_KEY);
-            } catch {}
+            bgAudio.pause(); bgAudio.removeAttribute('src'); bgAudio.load();
+            musicTrackName.textContent = 'No track loaded'; musicPlayBtn.textContent = 'Play'; musicFileInput.value = '';
+            localStorage.removeItem(MUSIC_STORAGE_KEY);
         });
-
         musicVolumeSlider.addEventListener('input', (e) => {
             const vol = Number(e.target.value);
             bgAudio.volume = vol / 100;
             musicVolumeVal.textContent = `${vol}%`;
-            try {
-                const saved = JSON.parse(localStorage.getItem(MUSIC_STORAGE_KEY) || '{}');
-                saved.volume = vol;
-                localStorage.setItem(MUSIC_STORAGE_KEY, JSON.stringify(saved));
-            } catch {}
         });
+        musicLoopToggle.addEventListener('change', (e) => { bgAudio.loop = e.target.checked; });
 
-        musicLoopToggle.addEventListener('change', (e) => {
-            bgAudio.loop = e.target.checked;
-            try {
-                const saved = JSON.parse(localStorage.getItem(MUSIC_STORAGE_KEY) || '{}');
-                saved.loop = e.target.checked;
-                localStorage.setItem(MUSIC_STORAGE_KEY, JSON.stringify(saved));
-            } catch {}
-        });
-
+        // Init
         window.addEventListener('DOMContentLoaded', () => {
             loadPersonalization();
             loadSavedMusic();
             userData = getCookie(COOKIE_NAME);
             setInterval(updateClocks, 1000);
 
-            if (!userData || !userData.username) {
-                openSetupScreen(false);
-            } else {
-                applyUserDataToOS();
-                showLockScreen();
-            }
+            if (!userData || !userData.username) openSetupScreen(false);
+            else { applyUserDataToOS(); showLockScreen(); }
 
             runBootAnimation(() => {});
         });
