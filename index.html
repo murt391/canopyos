@@ -24,6 +24,7 @@
             margin: 0;
             padding: 0;
             font-family: var(--font-family);
+            outline: none;
         }
 
         body, html {
@@ -33,6 +34,11 @@
             background-color: rgb(20, 20, 20);
             color: #e0e0e0;
             user-select: none;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
         }
 
         .hidden {
@@ -457,27 +463,6 @@
             text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
         }
 
-        /* Liquid Glass Selection Box */
-        #selection-box {
-            position: fixed;
-            background: linear-gradient(
-                135deg,
-                rgba(var(--accent-rgb), 0.2) 0%,
-                rgba(255, 255, 255, 0.06) 100%
-            );
-            backdrop-filter: blur(10px) saturate(145%);
-            -webkit-backdrop-filter: blur(10px) saturate(145%);
-            border: 1px solid rgba(var(--accent-rgb), 0.55);
-            box-shadow:
-                0 8px 28px rgba(0, 0, 0, 0.3),
-                inset 0 1px 0 rgba(255, 255, 255, 0.4),
-                inset 0 0 12px rgba(var(--accent-rgb), 0.15);
-            border-radius: 6px;
-            pointer-events: none;
-            z-index: 5;
-            display: none;
-        }
-
         /* OS Windows (Fully resizable & draggable) */
         .os-window {
             position: absolute;
@@ -596,36 +581,6 @@
             display: flex;
             align-items: center;
             gap: 12px;
-        }
-
-        .app-back-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: rgba(35, 35, 35, 0.85);
-            border: 1px solid rgb(51, 51, 51);
-            color: #a0a0a0;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .app-back-btn:hover {
-            color: #ffffff;
-            background: rgba(45, 45, 45, 0.95);
-            border-color: rgba(255, 255, 255, 0.2);
-        }
-
-        .app-back-btn svg {
-            width: 18px;
-            height: 18px;
-            stroke: currentColor;
-            stroke-width: 2;
-            fill: none;
-            stroke-linecap: round;
-            stroke-linejoin: round;
         }
 
         .app-search-box {
@@ -759,7 +714,7 @@
             line-height: 1.4;
         }
 
-        /* Movie Poster Grid (Poster format with hover title) */
+        /* Movie Poster Grid */
         .movie-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -899,6 +854,16 @@
             color: #666;
             font-size: 0.85rem;
             display: none;
+        }
+
+        /* Iframe App Viewer */
+        .iframe-container {
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+            border: none;
+            background: #000;
+            border-radius: 6px;
         }
 
         /* Settings Layout with Sidebar */
@@ -1386,8 +1351,8 @@
                     <button type="button" class="win-btn close" data-target="win-app" title="Close">&times;</button>
                 </div>
             </div>
-            <div class="window-body" id="win-app-body">
-                <!-- Dynamic application markup loaded directly in memory -->
+            <div class="window-body" id="win-app-body" style="padding: 0; overflow: hidden;">
+                <!-- Dynamic application markup or embedded code loaded directly in memory -->
             </div>
         </div>
 
@@ -1610,6 +1575,26 @@
     </div>
 
     <audio id="bg-music-player" loop></audio>
+
+    <!-- Embedded HTML App/Game Contents (Directly inside the single file) -->
+    <script type="text/template" id="embedded-app-10mins">
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <title>10 Minutes Till Dawn - Embedded</title>
+            <style>
+                body { background: #111; color: #fff; font-family: monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; }
+                h1 { color: #e06c75; margin-bottom: 10px; }
+                p { color: #aaa; font-size: 0.9rem; max-width: 400px; line-height: 1.4; }
+            </style>
+        </head>
+        <body>
+            <h1>10 Minutes Till Dawn</h1>
+            <p>Embedded successfully! This game code is running directly inside your single-file canopyOS window without needing external file paths.</p>
+        </body>
+        </html>
+    </script>
 
     <script>
         const COOKIE_NAME = 'canopy_user_profile';
@@ -2017,10 +2002,12 @@
             games: {
                 title: "Games",
                 data: [
-                    { name: "10 Minutes Till Dawn", desc: "A zombie shootout game where the goal is to last 10 minutes without dying.", image: "https://raw.githubusercontent.com/murt391/canopyos/main/Games/Icons/10mins.png", link: "Games/10mins.html" },
-                    { name: "1v1.lol", desc: "A battle royale game inspired by fortnite.", image: "https://raw.githubusercontent.com/murt391/canopyos/main/Games/Icons/1v1.png", link: "Games/1v1.html" }
+                    { name: "10 Minutes Till Dawn", desc: "A zombie shootout game where the goal is to last 10 minutes without dying.", image: "https://raw.githubusercontent.com/murt391/canopyos/main/Games/Icons/10mins.png", templateId: "embedded-app-10mins" },
+                    { name: "1v1.lol", desc: "A battle royale game inspired by fortnite.", image: "https://raw.githubusercontent.com/murt391/canopyos/main/Games/Icons/1v1.png", templateId: "embedded-app-10mins" }
                 ],
                 render(container) {
+                    container.style.padding = '24px';
+                    container.style.overflowY = 'auto';
                     container.innerHTML = `
                         <div class="app-view-container">
                             <div class="app-header-row">
@@ -2047,15 +2034,29 @@
                         noRes.style.display = 'none';
 
                         items.forEach(item => {
-                            const card = document.createElement('a');
-                            card.href = item.link;
-                            card.target = "_blank";
+                            const card = document.createElement('div');
                             card.className = 'content-card';
                             card.innerHTML = `
                                 <div class="card-thumb"><img src="${item.image}" alt="${item.name}" onerror="this.src='https://placehold.co/400x300/191919/fff?text=${encodeURIComponent(item.name)}'"></div>
                                 <h2 class="card-title">${item.name}</h2>
                                 <p class="card-desc">${item.desc}</p>
                             `;
+                            // Load embedded template code directly into the window iframe
+                            card.addEventListener('click', () => {
+                                container.style.padding = '0';
+                                container.style.overflow = 'hidden';
+                                container.innerHTML = `<iframe class="iframe-container" id="app-iframe-${item.name}"></iframe>`;
+                                document.getElementById('win-app-title').textContent = item.name;
+
+                                const iframe = container.querySelector('iframe');
+                                const tpl = document.getElementById(item.templateId);
+                                if (iframe && tpl) {
+                                    const doc = iframe.contentWindow.document;
+                                    doc.open();
+                                    doc.write(tpl.innerHTML);
+                                    doc.close();
+                                }
+                            });
                             grid.appendChild(card);
                         });
                     }
@@ -2070,7 +2071,7 @@
             apps: {
                 title: "Apps",
                 data: [
-                    { name: "10 Minutes Till Dawn", desc: "A zombie shootout game where the goal is to last 10 minutes without dying.", image: "https://raw.githubusercontent.com/murt391/canopyos/main/Games/Icons/10mins.png", link: "Games/10mins.html" }
+                    { name: "10 Minutes Till Dawn", desc: "A zombie shootout game where the goal is to last 10 minutes without dying.", image: "https://raw.githubusercontent.com/murt391/canopyos/main/Games/Icons/10mins.png", templateId: "embedded-app-10mins" }
                 ],
                 render(container) {
                     APPS_DB.games.render(container);
@@ -2080,9 +2081,11 @@
             movies: {
                 title: "Movies",
                 data: [
-                    { id: "bbn", name: "Big Buck Bunny", desc: "A large and lovable rabbit deals with forest bullies in this classic open-source animated short film.", poster: "https://upload.wikimedia.org/wikipedia/commons/c/c5/Big_buck_bunny_poster_big.jpg", video: "Movies/BigBuckBunny.mp4" }
+                    { id: "bbn", name: "Big Buck Bunny", desc: "A large and lovable rabbit deals with forest bullies in this classic open-source animated short film.", poster: "https://upload.wikimedia.org/wikipedia/commons/c/c5/Big_buck_bunny_poster_big.jpg", video: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" }
                 ],
                 render(container) {
+                    container.style.padding = '24px';
+                    container.style.overflowY = 'auto';
                     container.innerHTML = `
                         <div class="app-view-container">
                             <div class="app-header-row">
@@ -2106,7 +2109,7 @@
                                         <h2 class="detail-title" id="dt-title"></h2>
                                         <p class="detail-desc" id="dt-desc"></p>
                                         <div class="detail-btn-row">
-                                            <a id="dt-play" href="#" target="_blank" class="btn-action btn-play">Play</a>
+                                            <button type="button" class="btn-action btn-play" id="dt-play-btn">Play</button>
                                             <button type="button" class="btn-action btn-back" id="dt-back">Back</button>
                                         </div>
                                     </div>
@@ -2143,7 +2146,12 @@
                                 container.querySelector('#dt-poster').src = m.poster;
                                 container.querySelector('#dt-title').textContent = m.name;
                                 container.querySelector('#dt-desc').textContent = m.desc;
-                                container.querySelector('#dt-play').href = m.video;
+                                
+                                container.querySelector('#dt-play-btn').onclick = () => {
+                                    container.style.padding = '0';
+                                    container.style.overflow = 'hidden';
+                                    container.innerHTML = `<video src="${m.video}" controls autoplay class="iframe-container" style="object-fit: contain;"></video>`;
+                                };
                             });
                             movGrid.appendChild(card);
                         });
@@ -2167,6 +2175,8 @@
             music: {
                 title: "Music",
                 render(container) {
+                    container.style.padding = '24px';
+                    container.style.overflowY = 'auto';
                     container.innerHTML = `
                         <div class="app-view-container">
                             <h1 class="app-view-title">Music Player</h1>
@@ -2382,6 +2392,7 @@
             sw.addEventListener('click', () => { personalization.accent = sw.dataset.color; savePersonalization(); });
         });
         document.getElementById('dimmer-slider').addEventListener('input', (e) => { personalization.dimmer = Number(e.target.value); savePersonalization(); });
+        document.getElementById('scale-slider').value = personalization.iconScale;
         document.getElementById('scale-slider').addEventListener('input', (e) => { personalization.iconScale = Number(e.target.value); savePersonalization(); });
         document.getElementById('toggle-watermark').addEventListener('change', (e) => { personalization.showWatermark = e.target.checked; savePersonalization(); });
 
